@@ -1,0 +1,573 @@
+--!strict
+-- ========================================================
+-- JENOWA HUB - V3.0 Overhaul (Sliding Liquid Glass Tabs)
+-- ========================================================
+
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+-- ========================================================
+-- KONFIGURASI WARNA & TWEEN
+-- ========================================================
+local COLORS = {
+	BgMain       = Color3.fromRGB(28, 32, 42),
+	BgPanel      = Color3.fromRGB(22, 25, 33),
+	BgElement    = Color3.fromRGB(40, 46, 60),
+	TextWhite    = Color3.fromRGB(240, 245, 255),
+	TextGray     = Color3.fromRGB(150, 160, 180),
+	GreenBar     = Color3.fromRGB(60, 200, 110),
+	BlueSlider   = Color3.fromRGB(90, 150, 220),
+	ToggleOff    = Color3.fromRGB(50, 55, 70),
+	ToggleOn     = Color3.fromRGB(90, 180, 240),
+	StrokeGlass  = Color3.fromRGB(255, 255, 255),
+}
+
+local HOVER_TWEEN_INFO = TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+local TAB_TWEEN_INFO = TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+
+-- ========================================================
+-- STATE FITUR
+-- ========================================================
+local State = {
+	ActiveTab = 1,
+	FlyActive = false,
+	FlySpeed = 1000,
+	FlyHeight = 380,
+	FlyConnection = nil,
+}
+
+-- ========================================================
+-- MODULE: LIQUID GLASS HOVER EFFECT
+-- ========================================================
+local LiquidGlass = {}
+function LiquidGlass.AttachHover(frame: GuiObject, stroke: UIStroke, hoverT: number?)
+	if not frame or not stroke then return end
+	local baseT = frame.BackgroundTransparency
+	local hoverTarget = hoverT or math.max(baseT - 0.15, 0)
+	
+	frame.MouseEnter:Connect(function()
+		TweenService:Create(frame, HOVER_TWEEN_INFO, {BackgroundTransparency = hoverTarget}):Play()
+		TweenService:Create(stroke, HOVER_TWEEN_INFO, {Transparency = 0.2, Thickness = 1.5}):Play()
+	end)
+	
+	frame.MouseLeave:Connect(function()
+		TweenService:Create(frame, HOVER_TWEEN_INFO, {BackgroundTransparency = baseT}):Play()
+		TweenService:Create(stroke, HOVER_TWEEN_INFO, {Transparency = 0.6, Thickness = 1}):Play()
+	end)
+end
+
+-- ========================================================
+-- FUNGSI BUILDER UI KUSTOM
+-- ========================================================
+local function createGlassElement(parent: Instance, name: string, posY: number, height: number)
+	local frame = Instance.new("Frame")
+	frame.Name = name
+	frame.Size = UDim2.new(1, -40, 0, height)
+	frame.Position = UDim2.new(0, 20, 0, posY)
+	frame.BackgroundColor3 = COLORS.BgElement
+	frame.BackgroundTransparency = 0.8
+	frame.Parent = parent
+	
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0, 10)
+	corner.Parent = frame
+	
+	local stroke = Instance.new("UIStroke")
+	stroke.Color = COLORS.StrokeGlass
+	stroke.Transparency = 0.7
+	stroke.Thickness = 1
+	stroke.Parent = frame
+	
+	local gradient = Instance.new("UIGradient")
+	gradient.Rotation = 90
+	gradient.Transparency = NumberSequence.new{
+		NumberSequenceKeypoint.new(0, 0.5),
+		NumberSequenceKeypoint.new(1, 1)
+	}
+	gradient.Parent = frame
+	
+	LiquidGlass.AttachHover(frame, stroke)
+	return frame
+end
+
+local function createToggle(parent: Instance, text: string, posY: number, defaultState: boolean, callback: (boolean) -> ())
+	local row = createGlassElement(parent, "Toggle_"..text, posY, 46)
+	
+	local label = Instance.new("TextLabel")
+	label.Size = UDim2.new(1, -80, 1, 0)
+	label.Position = UDim2.new(0, 16, 0, 0)
+	label.BackgroundTransparency = 1
+	label.Font = Enum.Font.GothamBold
+	label.TextSize = 14
+	label.TextColor3 = COLORS.TextWhite
+	label.TextXAlignment = Enum.TextXAlignment.Left
+	label.Text = text
+	label.Parent = row
+	
+	local track = Instance.new("Frame")
+	track.Size = UDim2.new(0, 46, 0, 24)
+	track.Position = UDim2.new(1, -60, 0.5, 0)
+	track.AnchorPoint = Vector2.new(0, 0.5)
+	track.BackgroundColor3 = defaultState and COLORS.ToggleOn or COLORS.ToggleOff
+	track.Parent = row
+	local trackCorner = Instance.new("UICorner")
+	trackCorner.CornerRadius = UDim.new(1, 0)
+	trackCorner.Parent = track
+	
+	local knob = Instance.new("Frame")
+	knob.Size = UDim2.new(0, 18, 0, 18)
+	knob.Position = defaultState and UDim2.new(1, -20, 0.5, 0) or UDim2.new(0, 3, 0.5, 0)
+	knob.AnchorPoint = Vector2.new(0, 0.5)
+	knob.BackgroundColor3 = COLORS.TextWhite
+	knob.Parent = track
+	local knobCorner = Instance.new("UICorner")
+	knobCorner.CornerRadius = UDim.new(1, 0)
+	knobCorner.Parent = knob
+	
+	local isToggled = defaultState
+	local btn = Instance.new("TextButton")
+	btn.Size = UDim2.new(1, 0, 1, 0)
+	btn.BackgroundTransparency = 1
+	btn.Text = ""
+	btn.Parent = row
+	
+	btn.MouseButton1Click:Connect(function()
+		isToggled = not isToggled
+		if isToggled then
+			TweenService:Create(track, HOVER_TWEEN_INFO, {BackgroundColor3 = COLORS.ToggleOn}):Play()
+			TweenService:Create(knob, HOVER_TWEEN_INFO, {Position = UDim2.new(1, -20, 0.5, 0)}):Play()
+		else
+			TweenService:Create(track, HOVER_TWEEN_INFO, {BackgroundColor3 = COLORS.ToggleOff}):Play()
+			TweenService:Create(knob, HOVER_TWEEN_INFO, {Position = UDim2.new(0, 3, 0.5, 0)}):Play()
+		end
+		callback(isToggled)
+	end)
+end
+
+local function createSlider(parent: Instance, title: string, subtitle: string, posY: number, min: number, max: number, default: number, callback: (number) -> ())
+	local row = createGlassElement(parent, "Slider_"..title, posY, 60)
+	
+	local label = Instance.new("TextLabel")
+	label.Size = UDim2.new(1, -20, 0, 20)
+	label.Position = UDim2.new(0, 16, 0, 8)
+	label.BackgroundTransparency = 1
+	label.Font = Enum.Font.GothamBold
+	label.TextSize = 14
+	label.TextColor3 = COLORS.TextWhite
+	label.TextXAlignment = Enum.TextXAlignment.Left
+	label.Text = title
+	label.Parent = row
+	
+	local valueLabel = Instance.new("TextLabel")
+	valueLabel.Size = UDim2.new(1, -20, 0, 16)
+	valueLabel.Position = UDim2.new(0, 16, 0, 26)
+	valueLabel.BackgroundTransparency = 1
+	valueLabel.Font = Enum.Font.Gotham
+	valueLabel.TextSize = 12
+	valueLabel.TextColor3 = COLORS.TextGray
+	valueLabel.TextXAlignment = Enum.TextXAlignment.Left
+	valueLabel.Text = tostring(default) .. " " .. subtitle
+	valueLabel.Parent = row
+	
+	local trackArea = Instance.new("Frame")
+	trackArea.Size = UDim2.new(0.55, 0, 0, 30)
+	trackArea.Position = UDim2.new(0.45, -10, 0.5, 0)
+	trackArea.AnchorPoint = Vector2.new(0, 0.5)
+	trackArea.BackgroundTransparency = 1
+	trackArea.Parent = row
+	
+	local trackBg = Instance.new("Frame")
+	trackBg.Size = UDim2.new(1, 0, 0, 6)
+	trackBg.Position = UDim2.new(0, 0, 0.5, 0)
+	trackBg.AnchorPoint = Vector2.new(0, 0.5)
+	trackBg.BackgroundColor3 = COLORS.ToggleOff
+	trackBg.Parent = trackArea
+	local bgCorner = Instance.new("UICorner")
+	bgCorner.CornerRadius = UDim.new(1, 0)
+	bgCorner.Parent = trackBg
+	
+	local fill = Instance.new("Frame")
+	fill.Size = UDim2.new(0, 0, 1, 0)
+	fill.BackgroundColor3 = COLORS.BlueSlider
+	fill.Parent = trackBg
+	local fillCorner = Instance.new("UICorner")
+	fillCorner.CornerRadius = UDim.new(1, 0)
+	fillCorner.Parent = fill
+	
+	local thumb = Instance.new("Frame")
+	thumb.Size = UDim2.new(0, 16, 0, 16)
+	thumb.Position = UDim2.new(0, 0, 0.5, 0)
+	thumb.AnchorPoint = Vector2.new(0.5, 0.5)
+	thumb.BackgroundColor3 = COLORS.TextWhite
+	thumb.Parent = trackBg
+	local thumbCorner = Instance.new("UICorner")
+	thumbCorner.CornerRadius = UDim.new(1, 0)
+	thumbCorner.Parent = thumb
+	
+	local percent = (default - min) / (max - min)
+	fill.Size = UDim2.new(percent, 0, 1, 0)
+	thumb.Position = UDim2.new(percent, 0, 0.5, 0)
+	
+	local dragging = false
+	local function updateSlider(input)
+		local mouseX = input.Position.X
+		local trackAbsPos = trackBg.AbsolutePosition.X
+		local trackAbsSize = trackBg.AbsoluteSize.X
+		
+		local relativeX = math.clamp(mouseX - trackAbsPos, 0, trackAbsSize)
+		local newPercent = relativeX / trackAbsSize
+		local newValue = math.floor(min + (max - min) * newPercent)
+		
+		fill.Size = UDim2.new(newPercent, 0, 1, 0)
+		thumb.Position = UDim2.new(newPercent, 0, 0.5, 0)
+		valueLabel.Text = tostring(newValue) .. " " .. subtitle
+		callback(newValue)
+	end
+	
+	trackArea.InputBegan:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+			dragging = true
+			updateSlider(input)
+		end
+	end)
+	UserInputService.InputChanged:Connect(function(input)
+		if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+			updateSlider(input)
+		end
+	end)
+	UserInputService.InputEnded:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+			dragging = false
+		end
+	end)
+end
+
+-- ========================================================
+-- LOGIKA FITUR: FLY (Kecepatan 1000)
+-- ========================================================
+local function toggleFly(state)
+	State.FlyActive = state
+	local char = player.Character
+	if not char then return end
+	local hrp = char:FindFirstChild("HumanoidRootPart")
+	local humanoid = char:FindFirstChild("Humanoid")
+	if not hrp or not humanoid then return end
+	
+	if state then
+		hrp.Anchored = true
+		humanoid.PlatformStand = true
+		
+		local bv = Instance.new("BodyVelocity")
+		bv.Name = "JenowaFlyBV"
+		bv.MaxForce = Vector3.new(9e9, 9e9, 9e9)
+		bv.Velocity = Vector3.zero
+		bv.Parent = hrp
+		
+		local bg = Instance.new("BodyGyro")
+		bg.Name = "JenowaFlyBG"
+		bg.MaxTorque = Vector3.new(9e9, 9e9, 9e9)
+		bg.P = 10000
+		bg.Parent = hrp
+		
+		local camera = workspace.CurrentCamera
+		State.FlyConnection = RunService.RenderStepped:Connect(function()
+			if not char.Parent or not hrp.Parent then toggleFly(false) return end
+			
+			local moveDir = Vector3.zero
+			local camCFrame = camera.CFrame
+			
+			if UserInputService:IsKeyDown(Enum.KeyCode.W) then moveDir += camCFrame.LookVector end
+			if UserInputService:IsKeyDown(Enum.KeyCode.S) then moveDir -= camCFrame.LookVector end
+			if UserInputService:IsKeyDown(Enum.KeyCode.A) then moveDir -= camCFrame.RightVector end
+			if UserInputService:IsKeyDown(Enum.KeyCode.D) then moveDir += camCFrame.RightVector end
+			if UserInputService:IsKeyDown(Enum.KeyCode.Space) then moveDir += Vector3.new(0, 1, 0) end
+			if UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) then moveDir -= Vector3.new(0, 1, 0) end
+			
+			if moveDir.Magnitude > 0 then
+				bv.Velocity = moveDir.Unit * State.FlySpeed
+			else
+				bv.Velocity = Vector3.zero
+			end
+			bg.CFrame = camCFrame
+		end)
+	else
+		hrp.Anchored = false
+		humanoid.PlatformStand = false
+		if State.FlyConnection then
+			State.FlyConnection:Disconnect()
+			State.FlyConnection = nil
+		end
+		local bv = hrp:FindFirstChild("JenowaFlyBV")
+		if bv then bv:Destroy() end
+		local bg = hrp:FindFirstChild("JenowaFlyBG")
+		if bg then bg:Destroy() end
+	end
+end
+
+-- ========================================================
+-- MAIN UI BUILDER
+-- ========================================================
+local gui = Instance.new("ScreenGui")
+gui.Name = "JENOWA_HUB"
+gui.ResetOnSpawn = false
+gui.IgnoreGuiInset = true
+gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+gui.Parent = playerGui
+
+-- Main Window
+local main = Instance.new("Frame")
+main.Size = UDim2.new(0, 480, 0, 520)
+main.Position = UDim2.new(0.5, 0, 0.5, 0)
+main.AnchorPoint = Vector2.new(0.5, 0.5)
+main.BackgroundColor3 = COLORS.BgMain
+main.BackgroundTransparency = 0.05
+main.Parent = gui
+local mainCorner = Instance.new("UICorner")
+mainCorner.CornerRadius = UDim.new(0, 12)
+mainCorner.Parent = main
+local mainStroke = Instance.new("UIStroke")
+mainStroke.Color = COLORS.StrokeGlass
+mainStroke.Transparency = 0.8
+mainStroke.Parent = main
+
+-- Header
+local header = Instance.new("TextLabel")
+header.Size = UDim2.new(1, -40, 0, 40)
+header.Position = UDim2.new(0, 20, 0, 10)
+header.BackgroundTransparency = 1
+header.Font = Enum.Font.GothamBold
+header.TextSize = 18
+header.TextColor3 = COLORS.TextWhite
+header.TextXAlignment = Enum.TextXAlignment.Left
+header.Text = "JENOWA HUB"
+header.Parent = main
+
+local subHeader = Instance.new("TextLabel")
+subHeader.Size = UDim2.new(1, -40, 0, 20)
+subHeader.Position = UDim2.new(0, 20, 0, 30)
+subHeader.BackgroundTransparency = 1
+subHeader.Font = Enum.Font.Gotham
+subHeader.TextSize = 12
+subHeader.TextColor3 = COLORS.TextGray
+subHeader.TextXAlignment = Enum.TextXAlignment.Left
+subHeader.Text = "V3.0 Overhaul — Perpustakaan Paralel"
+subHeader.Parent = main
+
+-- ========================================================
+-- TAB SYSTEM (Sliding Liquid Glass)
+-- ========================================================
+local tabContainer = Instance.new("Frame")
+tabContainer.Size = UDim2.new(1, -40, 0, 34)
+tabContainer.Position = UDim2.new(0, 20, 0, 60)
+tabContainer.BackgroundTransparency = 1
+tabContainer.Parent = main
+
+-- 1. Liquid Glass Background (Sliding Indicator)
+local glassSlider = Instance.new("Frame")
+glassSlider.Size = UDim2.new(0, 110, 1, 0) -- Default size tab 1
+glassSlider.Position = UDim2.new(0, 0, 0, 0)
+glassSlider.BackgroundColor3 = COLORS.BgElement
+glassSlider.BackgroundTransparency = 0.4
+glassSlider.ZIndex = 1
+glassSlider.Parent = tabContainer
+local glassCorner = Instance.new("UICorner")
+glassCorner.CornerRadius = UDim.new(1, 0)
+glassCorner.Parent = glassSlider
+local glassStroke = Instance.new("UIStroke")
+glassStroke.Color = COLORS.StrokeGlass
+glassStroke.Transparency = 0.2
+glassStroke.Thickness = 1.5
+glassStroke.Parent = glassSlider
+local glassGradient = Instance.new("UIGradient")
+glassGradient.Color = ColorSequence.new{
+	ColorSequenceKeypoint.new(0, Color3.fromRGB(150, 200, 255)),
+	ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 255, 255))
+}
+glassGradient.Rotation = 45
+glassGradient.Transparency = NumberSequence.new{
+	NumberSequenceKeypoint.new(0, 0.5),
+	NumberSequenceKeypoint.new(1, 0.8)
+}
+glassGradient.Parent = glassSlider
+
+-- 2. Tab Buttons
+local function createTabButton(text: string, posX: number, width: number, tabIndex: number)
+	local btn = Instance.new("TextButton")
+	btn.Size = UDim2.new(0, width, 1, 0)
+	btn.Position = UDim2.new(0, posX, 0, 0)
+	btn.BackgroundTransparency = 1
+	btn.Font = Enum.Font.GothamBold
+	btn.TextSize = 13
+	btn.TextColor3 = COLORS.TextGray
+	btn.Text = text
+	btn.ZIndex = 2
+	btn.Parent = tabContainer
+	
+	btn.MouseButton1Click:Connect(function()
+		if State.ActiveTab == tabIndex then return end
+		State.ActiveTab = tabIndex
+		
+		-- Geser Liquid Glass
+		TweenService:Create(glassSlider, TAB_TWEEN_INFO, {
+			Position = UDim2.new(0, posX, 0, 0),
+			Size = UDim2.new(0, width, 1, 0)
+		}):Play()
+		
+		-- Ubah Warna Teks
+		for _, child in ipairs(tabContainer:GetChildren()) do
+			if child:IsA("TextButton") then
+				TweenService:Create(child, TAB_TWEEN_INFO, {
+					TextColor3 = child.Text == text and COLORS.TextWhite or COLORS.TextGray
+				}):Play()
+			end
+		end
+		
+		-- Pindah Halaman (Page)
+		for i, page in ipairs(main:GetChildren()) do
+			if page.Name:match("^Page_") then
+				page.Visible = (page.Name == "Page_" .. tabIndex)
+			end
+		end
+	end)
+	
+	return btn
+end
+
+local tab1 = createTabButton("Auto Farm", 0, 110, 1)
+local tab2 = createTabButton("Teleport & Utils", 120, 130, 2)
+
+-- Set teks tab awal
+tab1.TextColor3 = COLORS.TextWhite
+
+-- ========================================================
+-- PAGE 1: AUTO FARM (Sesuai Gambar)
+-- ========================================================
+local page1 = Instance.new("ScrollingFrame")
+page1.Name = "Page_1"
+page1.Size = UDim2.new(1, -20, 1, -155)
+page1.Position = UDim2.new(0, 10, 0, 145)
+page1.BackgroundTransparency = 1
+page1.BorderSizePixel = 0
+page1.ScrollBarThickness = 2
+page1.ScrollBarImageColor3 = COLORS.TextGray
+page1.CanvasSize = UDim2.new(0, 0, 0, 0)
+page1.AutomaticCanvasSize = Enum.AutomaticSize.Y
+page1.Visible = true
+page1.Parent = main
+
+local list1 = Instance.new("UIListLayout")
+list1.Padding = UDim.new(0, 10)
+list1.SortOrder = Enum.SortOrder.LayoutOrder
+list1.Parent = page1
+
+-- Progress Bar Hijau
+local progressBox = Instance.new("Frame")
+progressBox.Size = UDim2.new(1, -40, 0, 40)
+progressBox.Position = UDim2.new(0, 20, 0, 0)
+progressBox.BackgroundColor3 = COLORS.GreenBar
+progressBox.BackgroundTransparency = 0.1
+progressBox.Parent = page1
+local pbCorner = Instance.new("UICorner")
+pbCorner.CornerRadius = UDim.new(0, 8)
+pbCorner.Parent = progressBox
+
+local pbText1 = Instance.new("TextLabel")
+pbText1.Size = UDim2.new(0, 50, 1, 0)
+pbText1.Position = UDim2.new(0, 15, 0, 0)
+pbText1.BackgroundTransparency = 1
+pbText1.Font = Enum.Font.GothamBold
+pbText1.TextSize = 16
+pbText1.TextColor3 = COLORS.TextWhite
+pbText1.TextXAlignment = Enum.TextXAlignment.Left
+pbText1.Text = "1"
+pbText1.Parent = progressBox
+
+local pbText2 = Instance.new("TextLabel")
+pbText2.Size = UDim2.new(0, 50, 1, 0)
+pbText2.Position = UDim2.new(1, -65, 0, 0)
+pbText2.BackgroundTransparency = 1
+pbText2.Font = Enum.Font.GothamBold
+pbText2.TextSize = 16
+pbText2.TextColor3 = COLORS.TextWhite
+pbText2.TextXAlignment = Enum.TextXAlignment.Right
+pbText2.Text = "0%"
+pbText2.Parent = progressBox
+
+-- Toggles Auto Farm
+createToggle(page1, "Aktifkan Auto Farm Truck", 50, true, function(state) print("Farm Truck:", state) end)
+createToggle(page1, "Gaya: Canter Kuning (Mestibis)", 106, true, function(state) print("Canter:", state) end)
+createToggle(page1, "Gaya: Isuzu Elf Putih (2012 Suzi ELF)", 162, false, function(state) print("Elf:", state) end)
+
+-- ========================================================
+-- PAGE 2: TELEPORT & UTILS (Fly, Speed, dll)
+-- ========================================================
+local page2 = Instance.new("ScrollingFrame")
+page2.Name = "Page_2"
+page2.Size = UDim2.new(1, -20, 1, -155)
+page2.Position = UDim2.new(0, 10, 0, 145)
+page2.BackgroundTransparency = 1
+page2.BorderSizePixel = 0
+page2.ScrollBarThickness = 2
+page2.ScrollBarImageColor3 = COLORS.TextGray
+page2.CanvasSize = UDim2.new(0, 0, 0, 0)
+page2.AutomaticCanvasSize = Enum.AutomaticSize.Y
+page2.Visible = false
+page2.Parent = main
+
+local list2 = Instance.new("UIListLayout")
+list2.Padding = UDim.new(0, 10)
+list2.SortOrder = Enum.SortOrder.LayoutOrder
+list2.Parent = page2
+
+-- Fitur Fly
+createToggle(page2, "Aktifkan Mode Terbang (Fly)", 0, false, function(state)
+	toggleFly(state)
+end)
+
+-- Sliders
+createSlider(page2, "Kecepatan Terbang...", "studs/s", 56, 100, 2000, 1000, function(value)
+	State.FlySpeed = value
+end)
+
+createSlider(page2, "Ketinggian Jelajah...", "studs", 126, 50, 1000, 380, function(value)
+	State.FlyHeight = value
+end)
+
+-- Fitur Tambahan
+createToggle(page2, "Speed Boost (50)", 196, false, function(state)
+	local char = player.Character
+	if char and char:FindFirstChild("Humanoid") then
+		char.Humanoid.WalkSpeed = state and 50 or 16
+	end
+end)
+
+createToggle(page2, "Jump Boost (150)", 252, false, function(state)
+	local char = player.Character
+	if char and char:FindFirstChild("Humanoid") then
+		char.Humanoid.JumpPower = state and 150 or 50
+	end
+end)
+
+createToggle(page2, "Fullbright", 308, false, function(state)
+	local lighting = game:GetService("Lighting")
+	lighting.Brightness = state and 5 or 2
+	lighting.ClockTime = state and 14 or 12
+end)
+
+-- Handle Respawn (Reset Fly)
+player.CharacterAdded:Connect(function()
+	if State.FlyActive then
+		State.FlyActive = false
+		if State.FlyConnection then
+			State.FlyConnection:Disconnect()
+			State.FlyConnection = nil
+		end
+	end
+end)
+
+print("[JENOWA HUB] Sliding Liquid Glass Tabs aktif. Konsisten. Valid.")
