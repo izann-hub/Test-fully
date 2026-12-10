@@ -1,0 +1,73 @@
+-- ============================================================
+-- XPISS STORE UI (Rayfield - Ungu Muda & Ungu Tua)
+-- Fitur: Macro Auto-F (tekan F terus-menerus)
+-- Takaran: tahan 0.035-0.05s, jeda acak 0.12-0.25s
+-- ============================================================
+
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+
+local PurpleLight = Color3.fromRGB(200, 160, 255) -- Ungu Muda
+local PurpleDark = Color3.fromRGB(45, 25, 65)     -- Ungu Tua
+
+-- Buat Window Rayfield
+local Window = Rayfield:CreateWindow({
+   Name = "Xpiss Store",
+   LoadingTitle = "Memuat Xpiss Store...",
+   LoadingSubtitle = "Premium Macro",
+   ConfigurationSaving = {
+      Enabled = false,
+   },
+   KeySystem = false
+})
+
+-- Ubah Tema menjadi Ungu
+local Theme = Rayfield.Theme
+Theme.Accent = PurpleLight
+Theme.Background = PurpleDark
+Theme.Text = PurpleLight
+Theme.Button = PurpleDark
+Theme.Hover = Color3.fromRGB(65, 40, 90)
+
+-- Buat Tab
+local MainTab = Window:CreateTab("Macro", nil)
+
+-- Logika Macro
+local VirtualInputManager = game:GetService("VirtualInputManager")
+local HOLD_TIME_MIN, HOLD_TIME_MAX = 0.035, 0.05
+local DELAY_TIME_MIN, DELAY_TIME_MAX = 0.12, 0.25
+local active = false
+local autoFTask = nil
+
+local function randomRange(min, max)
+    return min + math.random() * (max - min)
+end
+
+MainTab:CreateToggle({
+   Name = "Macro Auto-F (Tekan F)",
+   CurrentValue = false,
+   Flag = "MacroAutoF",
+   Callback = function(state)
+      active = state
+      if active then
+         autoFTask = task.spawn(function()
+            while active do
+               local hold = randomRange(HOLD_TIME_MIN, HOLD_TIME_MAX)
+               local delay = randomRange(DELAY_TIME_MIN, DELAY_TIME_MAX)
+               pcall(function()
+                  VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.F, false, game)
+               end)
+               task.wait(hold)
+               pcall(function()
+                  VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.F, false, game)
+               end)
+               task.wait(delay)
+            end
+         end)
+      else
+         if autoFTask then task.cancel(autoFTask); autoFTask = nil end
+         pcall(function()
+            VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.F, false, game)
+         end)
+      end
+   end,
+})
