@@ -1,13 +1,12 @@
 -- Xpiss Store - Liquid Glass Blur UI (Premium)
 -- Fitur: Macro Auto-F (tekan F terus-menerus)
 -- Takaran: tahan 0.035-0.05s, jeda acak 0.12-0.25s
--- Blur: Global BlurEffect HANYA saat UI dibuka (karena Roblox tidak punya UI Blur)
+-- Blur: Fake Blur (Hanya di dalam UI)
 
 local Players = game:GetService("Players")
 local UIS = game:GetService("UserInputService")
 local TweenService = game:GetService("TweenService")
 local VirtualInputManager = game:GetService("VirtualInputManager")
-local Lighting = game:GetService("Lighting")
 local player = Players.LocalPlayer
 
 local gui = Instance.new("ScreenGui")
@@ -17,57 +16,81 @@ gui.IgnoreGuiInset = true
 gui.DisplayOrder = 999
 gui.Parent = player:WaitForChild("PlayerGui")
 
--- Global Blur (Hanya aktif saat UI ada)
-local blur = Instance.new("BlurEffect")
-blur.Size = 16
-blur.Parent = Lighting
-
--- Root
+-- Root UI (Ukuran tetap, memotong semua yang keluar)
 local main = Instance.new("Frame")
 main.Size = UDim2.new(0, 320, 0, 230)
 main.Position = UDim2.new(0.5, 0, 0.5, 0)
 main.AnchorPoint = Vector2.new(0.5, 0.5)
 main.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-main.BackgroundTransparency = 0.85 -- Transparan untuk efek kaca
+main.BackgroundTransparency = 0.85 -- Transparansi kaca
 main.BorderSizePixel = 0
 main.Active = true
-main.ClipsDescendants = true
+main.ClipsDescendants = true -- MENGUNCI BLUR AGAR TIDAK KELUAR
 main.Parent = gui
 
 local corner = Instance.new("UICorner")
 corner.CornerRadius = UDim.new(0, 24)
 corner.Parent = main
 
--- Garis tepi kaca (putih tebal)
+-- FAKE BLUR LAYER (Grid kecil yang bergetar)
+local blurGrid = Instance.new("Frame")
+blurGrid.Size = UDim2.new(1, 0, 1, 0)
+blurGrid.BackgroundTransparency = 1
+blurGrid.ZIndex = 1
+blurGrid.Parent = main
+
+-- Isi grid dengan kotak-kotak transparan
+for i = 0, 16 do
+    for j = 0, 12 do
+        local cell = Instance.new("Frame")
+        cell.Size = UDim2.new(0.06, 0, 0.08, 0)
+        cell.Position = UDim2.new(i * 0.06, 0, j * 0.08, 0)
+        cell.BackgroundColor3 = Color3.fromRGB(200, 200, 200)
+        cell.BackgroundTransparency = 0.9
+        cell.BorderSizePixel = 0
+        cell.ZIndex = 1
+        cell.Parent = blurGrid
+    end
+end
+
+-- Animasi getar untuk memberi ilusi blur
+task.spawn(function()
+    while gui.Parent do
+        for _, cell in ipairs(blurGrid:GetChildren()) do
+            if cell:IsA("Frame") then
+                cell.Position = UDim2.new(
+                    cell.Position.X.Scale + (math.random(-2, 2) / 1000),
+                    cell.Position.X.Offset,
+                    cell.Position.Y.Scale + (math.random(-2, 2) / 1000),
+                    cell.Position.Y.Offset
+                )
+            end
+        end
+        task.wait(0.05)
+    end
+end)
+
+-- Garis tepi kaca
 local stroke = Instance.new("UIStroke")
 stroke.Color = Color3.fromRGB(255, 255, 255)
-stroke.Transparency = 0.2
+stroke.Transparency = 0.3
 stroke.Thickness = 1.5
 stroke.Parent = main
 
--- Efek Gradasi (Meniru gambar referensi: gelap di atas, terang di bawah)
+-- Gradasi (seperti gambar referensi)
 local grad = Instance.new("UIGradient")
 grad.Color = ColorSequence.new({
-    ColorSequenceKeypoint.new(0, Color3.fromRGB(40, 50, 70)),    -- Gelap di atas
-    ColorSequenceKeypoint.new(0.4, Color3.fromRGB(150, 160, 180)), -- Transisi
-    ColorSequenceKeypoint.new(0.7, Color3.fromRGB(255, 255, 255)), -- Terang
-    ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 255, 255)),   -- Putih tebal di bawah
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(50, 60, 80)),
+    ColorSequenceKeypoint.new(0.5, Color3.fromRGB(180, 180, 200)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 255, 255)),
 })
 grad.Transparency = NumberSequence.new({
-    NumberSequenceKeypoint.new(0, 0.4),    -- Atas lebih tembus pandang
-    NumberSequenceKeypoint.new(0.4, 0.6),
-    NumberSequenceKeypoint.new(0.7, 0.85), -- Bawah lebih pekat menutupi blur
+    NumberSequenceKeypoint.new(0, 0.5),
+    NumberSequenceKeypoint.new(0.5, 0.7),
     NumberSequenceKeypoint.new(1, 0.9),
 })
-grad.Rotation = 90 -- Vertikal
+grad.Rotation = 90
 grad.Parent = main
-
--- Inner Border (garis dalam tipis)
-local innerStroke = Instance.new("UIStroke")
-innerStroke.Color = Color3.fromRGB(255, 255, 255)
-innerStroke.Transparency = 0.8
-innerStroke.Thickness = 0.5
-innerStroke.Parent = main
 
 -- Title
 local title = Instance.new("TextLabel")
@@ -79,7 +102,7 @@ title.TextColor3 = Color3.fromRGB(255, 255, 255)
 title.TextSize = 22
 title.Font = Enum.Font.GothamBold
 title.TextXAlignment = Enum.TextXAlignment.Left
-title.ZIndex = 2
+title.ZIndex = 3 -- Di atas fake blur
 title.Parent = main
 
 local sub = Instance.new("TextLabel")
@@ -92,7 +115,7 @@ sub.TextTransparency = 0.3
 sub.TextSize = 11
 sub.Font = Enum.Font.Gotham
 sub.TextXAlignment = Enum.TextXAlignment.Left
-sub.ZIndex = 2
+sub.ZIndex = 3
 sub.Parent = main
 
 -- Tombol Macro Auto-F
@@ -103,11 +126,11 @@ macro.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 macro.BackgroundTransparency = 0.85 
 macro.BorderSizePixel = 0
 macro.Text = "Macro Auto-F: OFF"
-macro.TextColor3 = Color3.fromRGB(20, 20, 20) -- Teks gelap karena background terang (gradasi bawah)
+macro.TextColor3 = Color3.fromRGB(30, 30, 30)
 macro.TextSize = 16
 macro.Font = Enum.Font.GothamSemibold
 macro.AutoButtonColor = false
-macro.ZIndex = 2
+macro.ZIndex = 3
 macro.Parent = main
 
 local mc = Instance.new("UICorner")
@@ -181,11 +204,11 @@ close.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 close.BackgroundTransparency = 0.85
 close.BorderSizePixel = 0
 close.Text = "tutup"
-close.TextColor3 = Color3.fromRGB(20, 20, 20)
+close.TextColor3 = Color3.fromRGB(30, 30, 30)
 close.TextSize = 13
 close.Font = Enum.Font.GothamSemibold
 close.AutoButtonColor = false
-close.ZIndex = 2
+close.ZIndex = 3
 close.Parent = main
 
 local cc = Instance.new("UICorner")
@@ -200,8 +223,6 @@ cs.Parent = close
 
 close.MouseButton1Click:Connect(function()
     if active then setActive(false) end
-    
-    -- Animasi tutup
     local tw = TweenService:Create(main, TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
         Size = UDim2.new(0, 0, 0, 0),
         BackgroundTransparency = 1,
@@ -209,7 +230,6 @@ close.MouseButton1Click:Connect(function()
     tw:Play()
     tw.Completed:Connect(function()
         gui:Destroy()
-        if blur then blur:Destroy() end -- Matikan blur saat UI dihancurkan
     end)
 end)
 
