@@ -1,7 +1,6 @@
--- Xpiss Store - Liquid Glass Blur (Shadow Trick)
+-- Xpiss Store - Liquid Glass (Image Shadow Trick)
 -- Fitur: Macro Auto-F (tekan F terus-menerus)
 -- Takaran: tahan 0.035-0.05s, jeda acak 0.12-0.25s
--- Blur: Pakai Shadow ImageLabel (Hanya di dalam UI)
 
 local Players = game:GetService("Players")
 local UIS = game:GetService("UserInputService")
@@ -21,50 +20,35 @@ local main = Instance.new("Frame")
 main.Size = UDim2.new(0, 320, 0, 230)
 main.Position = UDim2.new(0.5, 0, 0.5, 0)
 main.AnchorPoint = Vector2.new(0.5, 0.5)
-main.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-main.BackgroundTransparency = 0.85 -- Dasar kaca
+main.BackgroundColor3 = Color3.fromRGB(20, 20, 20) -- Dasar gelap agar teks putih jelas
+main.BackgroundTransparency = 0.4 -- Transparansi kaca
 main.BorderSizePixel = 0
 main.Active = true
-main.ClipsDescendants = true -- Penting: Mengunci shadow agar tidak bocor
+main.ClipsDescendants = true -- Kunci bayangan di dalam UI
 main.Parent = gui
 
 local corner = Instance.new("UICorner")
 corner.CornerRadius = UDim.new(0, 24)
 corner.Parent = main
 
--- SHADOW BLUR TRICK (Menggunakan gambar shadow bawaan Roblox)
-local shadowBlur = Instance.new("ImageLabel")
-shadowBlur.Size = UDim2.new(1, 60, 1, 60) -- Sedikit lebih besar
-shadowBlur.Position = UDim2.new(0.5, 0, 0.5, 0)
-shadowBlur.AnchorPoint = Vector2.new(0.5, 0.5)
-shadowBlur.BackgroundTransparency = 1
-shadowBlur.Image = "rbxassetid://6014261993" -- Asset shadow halus
-shadowBlur.ImageColor3 = Color3.fromRGB(255, 255, 255) -- Putih agar seperti pantulan kaca
-shadowBlur.ImageTransparency = 0.6
-shadowBlur.ScaleType = Enum.ScaleType.Slice
-shadowBlur.SliceCenter = Rect.new(49, 49, 450, 450)
-shadowBlur.ZIndex = 1
-shadowBlur.Parent = main
-
--- Gradasi (Memberi efek liquid/kaca)
-local grad = Instance.new("UIGradient")
-grad.Color = ColorSequence.new({
-    ColorSequenceKeypoint.new(0, Color3.fromRGB(200, 220, 255)),
-    ColorSequenceKeypoint.new(0.5, Color3.fromRGB(255, 255, 255)),
-    ColorSequenceKeypoint.new(1, Color3.fromRGB(180, 190, 255)),
-})
-grad.Transparency = NumberSequence.new({
-    NumberSequenceKeypoint.new(0, 0.7),
-    NumberSequenceKeypoint.new(0.5, 0.95),
-    NumberSequenceKeypoint.new(1, 0.8),
-})
-grad.Rotation = 135
-grad.Parent = main
+-- IMAGE SHADOW SEBAGAI EFEK KACA (Blur Ilusi)
+local glassShadow = Instance.new("ImageLabel")
+glassShadow.Size = UDim2.new(1, 60, 1, 60) -- Dibuat lebih besar
+glassShadow.Position = UDim2.new(0.5, 0, 0.5, 0)
+glassShadow.AnchorPoint = Vector2.new(0.5, 0.5)
+glassShadow.BackgroundTransparency = 1
+glassShadow.Image = "rbxassetid://6014261993" -- Asset bayangan halus
+glassShadow.ImageColor3 = Color3.fromRGB(255, 255, 255) -- Putih untuk pantulan kaca
+glassShadow.ImageTransparency = 0.5 
+glassShadow.ScaleType = Enum.ScaleType.Slice
+glassShadow.SliceCenter = Rect.new(49, 49, 450, 450)
+glassShadow.ZIndex = 1
+glassShadow.Parent = main
 
 -- Garis tepi kaca
 local stroke = Instance.new("UIStroke")
 stroke.Color = Color3.fromRGB(255, 255, 255)
-stroke.Transparency = 0.3
+stroke.Transparency = 0.4
 stroke.Thickness = 1.5
 stroke.Parent = main
 
@@ -85,9 +69,9 @@ local sub = Instance.new("TextLabel")
 sub.Size = UDim2.new(1, -44, 0, 16)
 sub.Position = UDim2.new(0, 22, 0, 52)
 sub.BackgroundTransparency = 1
-sub.Text = "liquid glass blur • premium"
+sub.Text = "liquid glass • premium"
 sub.TextColor3 = Color3.fromRGB(230, 235, 255)
-sub.TextTransparency = 0.3
+sub.TextTransparency = 0.2
 sub.TextSize = 11
 sub.Font = Enum.Font.Gotham
 sub.TextXAlignment = Enum.TextXAlignment.Left
@@ -102,7 +86,7 @@ macro.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 macro.BackgroundTransparency = 0.85 
 macro.BorderSizePixel = 0
 macro.Text = "Macro Auto-F: OFF"
-macro.TextColor3 = Color3.fromRGB(20, 20, 20)
+macro.TextColor3 = Color3.fromRGB(20, 20, 20) 
 macro.TextSize = 16
 macro.Font = Enum.Font.GothamSemibold
 macro.AutoButtonColor = false
