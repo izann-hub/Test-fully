@@ -1,0 +1,296 @@
+-- ============================================================
+-- XPISS STORE UI (Gaya Tokyo Lib - Standalone Murni)
+-- Fitur: Macro Auto-F (tekan F terus-menerus)
+-- Takaran: tahan 0.035-0.05s, jeda acak 0.12-0.25s
+-- ============================================================
+
+local Players = game:GetService("Players")
+local UIS = game:GetService("UserInputService")
+local VirtualInputManager = game:GetService("VirtualInputManager")
+local TweenService = game:GetService("TweenService")
+local player = Players.LocalPlayer
+
+-- TAKARAN WARNA
+local PurpleLight = Color3.fromRGB(200, 160, 255) -- Ungu Muda
+local PurpleDark = Color3.fromRGB(30, 20, 45)     -- Ungu Tua Gelap
+local PurplePanel = Color3.fromRGB(45, 30, 65)    -- Panel
+local PurpleHover = Color3.fromRGB(65, 40, 90)    -- Hover
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "XpissStore"
+gui.ResetOnSpawn = false
+gui.IgnoreGuiInset = true
+gui.DisplayOrder = 999
+gui.Parent = player:WaitForChild("PlayerGui")
+
+-- ============================================================
+-- 1. LOADING SCREEN (Seperti Tokyo Lib)
+-- ============================================================
+local loading = Instance.new("Frame")
+loading.Size = UDim2.new(0, 200, 0, 50)
+loading.Position = UDim2.new(0.5, 0, 0.5, 0)
+loading.AnchorPoint = Vector2.new(0.5, 0.5)
+loading.BackgroundColor3 = PurpleDark
+loading.BorderSizePixel = 0
+loading.Parent = gui
+
+local lCorner = Instance.new("UICorner")
+lCorner.CornerRadius = UDim.new(0, 8)
+lCorner.Parent = loading
+
+local lText = Instance.new("TextLabel")
+lText.Size = UDim2.new(1, 0, 1, 0)
+lText.BackgroundTransparency = 1
+lText.Text = "Memuat Xpiss Store..."
+lText.TextColor3 = PurpleLight
+lText.Font = Enum.Font.GothamBold
+lText.TextSize = 14
+lText.Parent = loading
+
+-- ============================================================
+-- 2. MAIN UI
+-- ============================================================
+local main = Instance.new("Frame")
+main.Size = UDim2.new(0, 420, 0, 260)
+main.Position = UDim2.new(0.5, 0, 0.5, 0)
+main.AnchorPoint = Vector2.new(0.5, 0.5)
+main.BackgroundColor3 = PurpleDark
+main.BorderSizePixel = 0
+main.Active = true
+main.ClipsDescendants = true
+main.Visible = false -- Sembunyikan dulu
+main.Parent = gui
+
+local mCorner = Instance.new("UICorner")
+mCorner.CornerRadius = UDim.new(0, 10)
+mCorner.Parent = main
+
+local mStroke = Instance.new("UIStroke")
+mStroke.Color = PurplePanel
+mStroke.Thickness = 1
+mStroke.Parent = main
+
+-- SIDEBAR KIRI
+local sidebar = Instance.new("Frame")
+sidebar.Size = UDim2.new(0, 130, 1, 0)
+sidebar.BackgroundColor3 = PurplePanel
+sidebar.BorderSizePixel = 0
+sidebar.Parent = main
+
+local sCorner = Instance.new("UICorner")
+sCorner.CornerRadius = UDim.new(0, 10)
+sCorner.Parent = sidebar
+
+-- Penutup sudut kanan sidebar agar rata
+local sCover = Instance.new("Frame")
+sCover.Size = UDim2.new(0, 20, 1, 0)
+sCover.Position = UDim2.new(1, -20, 0, 0)
+sCover.BackgroundColor3 = PurplePanel
+sCover.BorderSizePixel = 0
+sCover.Parent = sidebar
+
+-- Judul Sidebar
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, -20, 0, 40)
+title.Position = UDim2.new(0, 10, 0, 15)
+title.BackgroundTransparency = 1
+title.Text = "Xpiss Store"
+title.TextColor3 = PurpleLight
+title.TextSize = 18
+title.Font = Enum.Font.GothamBold
+title.TextXAlignment = Enum.TextXAlignment.Left
+title.Parent = sidebar
+
+-- Tombol Tab
+local tabBtn = Instance.new("TextButton")
+tabBtn.Size = UDim2.new(1, -20, 0, 36)
+tabBtn.Position = UDim2.new(0, 10, 0, 60)
+tabBtn.BackgroundColor3 = PurpleHover
+tabBtn.BorderSizePixel = 0
+tabBtn.Text = "Macro Settings"
+tabBtn.TextColor3 = PurpleLight
+tabBtn.TextSize = 13
+tabBtn.Font = Enum.Font.GothamSemibold
+tabBtn.AutoButtonColor = false
+tabBtn.Parent = sidebar
+
+local tbCorner = Instance.new("UICorner")
+tbCorner.CornerRadius = UDim.new(0, 6)
+tbCorner.Parent = tabBtn
+
+-- KONTEN KANAN
+local content = Instance.new("Frame")
+content.Size = UDim2.new(1, -130, 1, 0)
+content.Position = UDim2.new(0, 130, 0, 0)
+content.BackgroundTransparency = 1
+content.Parent = main
+
+local cTitle = Instance.new("TextLabel")
+cTitle.Size = UDim2.new(1, -40, 0, 30)
+cTitle.Position = UDim2.new(0, 20, 0, 20)
+cTitle.BackgroundTransparency = 1
+cTitle.Text = "Macro Configuration"
+cTitle.TextColor3 = Color3.fromRGB(220, 220, 220)
+cTitle.TextSize = 16
+cTitle.Font = Enum.Font.GothamBold
+cTitle.TextXAlignment = Enum.TextXAlignment.Left
+cTitle.Parent = content
+
+-- Garis
+local line = Instance.new("Frame")
+line.Size = UDim2.new(1, -40, 0, 1)
+line.Position = UDim2.new(0, 20, 0, 50)
+line.BackgroundColor3 = PurplePanel
+line.BorderSizePixel = 0
+line.Parent = content
+
+-- TOGGLE SWITCH
+local toggleCont = Instance.new("Frame")
+toggleCont.Size = UDim2.new(1, -40, 0, 40)
+toggleCont.Position = UDim2.new(0, 20, 0, 70)
+toggleCont.BackgroundTransparency = 1
+toggleCont.Parent = content
+
+local tLabel = Instance.new("TextLabel")
+tLabel.Size = UDim2.new(1, -60, 1, 0)
+tLabel.BackgroundTransparency = 1
+tLabel.Text = "Auto-F (Tekan F)"
+tLabel.TextColor3 = Color3.fromRGB(220, 220, 220)
+tLabel.TextSize = 14
+tLabel.Font = Enum.Font.Gotham
+tLabel.TextXAlignment = Enum.TextXAlignment.Left
+tLabel.Parent = toggleCont
+
+local tSwitch = Instance.new("TextButton")
+tSwitch.Size = UDim2.new(0, 40, 0, 22)
+tSwitch.Position = UDim2.new(1, -40, 0.5, -11)
+tSwitch.BackgroundColor3 = PurplePanel
+tSwitch.BorderSizePixel = 0
+tSwitch.Text = ""
+tSwitch.AutoButtonColor = false
+tSwitch.Parent = toggleCont
+
+local tsCorner = Instance.new("UICorner")
+tsCorner.CornerRadius = UDim.new(1, 0)
+tsCorner.Parent = tSwitch
+
+local tKnob = Instance.new("Frame")
+tKnob.Size = UDim2.new(0, 16, 0, 16)
+tKnob.Position = UDim2.new(0, 3, 0.5, -8)
+tKnob.BackgroundColor3 = Color3.fromRGB(150, 150, 150)
+tKnob.BorderSizePixel = 0
+tKnob.Parent = tSwitch
+
+local tkCorner = Instance.new("UICorner")
+tkCorner.CornerRadius = UDim.new(1, 0)
+tkCorner.Parent = tKnob
+
+-- Tombol Tutup (di sidebar bawah)
+local close = Instance.new("TextButton")
+close.Size = UDim2.new(1, -20, 0, 30)
+close.Position = UDim2.new(0, 10, 1, -40)
+close.BackgroundColor3 = PurplePanel
+close.BorderSizePixel = 0
+close.Text = "Tutup"
+close.TextColor3 = PurpleLight
+close.TextSize = 12
+close.Font = Enum.Font.GothamSemibold
+close.AutoButtonColor = false
+close.Parent = sidebar
+
+local cCorner = Instance.new("UICorner")
+cCorner.CornerRadius = UDim.new(0, 6)
+cCorner.Parent = close
+
+-- ============================================================
+-- 3. LOGIKA & ANIMASI
+-- ============================================================
+task.spawn(function()
+    task.wait(1.5) -- Waktu loading
+    TweenService:Create(loading, TweenInfo.new(0.3), {BackgroundTransparency = 1}):Play()
+    TweenService:Create(lText, TweenInfo.new(0.3), {TextTransparency = 1}):Play()
+    task.wait(0.3)
+    loading:Destroy()
+    
+    main.Visible = true
+    main.Size = UDim2.new(0, 0, 0, 0) -- Animasi buka
+    TweenService:Create(main, TweenInfo.new(0.4, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {Size = UDim2.new(0, 420, 0, 260)}):Play()
+end)
+
+local active = false
+local autoFTask = nil
+local HOLD_TIME_MIN, HOLD_TIME_MAX = 0.035, 0.05
+local DELAY_TIME_MIN, DELAY_TIME_MAX = 0.12, 0.25
+
+local function randomRange(min, max)
+    return min + math.random() * (max - min)
+end
+
+local function setActive(state)
+    active = state
+    local targetPos = state and UDim2.new(1, -19, 0.5, -8) or UDim2.new(0, 3, 0.5, -8)
+    local targetColor = state and PurpleLight or Color3.fromRGB(150, 150, 150)
+    
+    TweenService:Create(tKnob, TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+        Position = targetPos,
+        BackgroundColor3 = targetColor
+    }):Play()
+    TweenService:Create(tSwitch, TweenInfo.new(0.2), {
+        BackgroundColor3 = state and PurpleHover or PurplePanel
+    }):Play()
+
+    if state then
+        autoFTask = task.spawn(function()
+            while active do
+                local hold = randomRange(HOLD_TIME_MIN, HOLD_TIME_MAX)
+                local delay = randomRange(DELAY_TIME_MIN, DELAY_TIME_MAX)
+                pcall(function()
+                    VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.F, false, game)
+                end)
+                task.wait(hold)
+                pcall(function()
+                    VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.F, false, game)
+                end)
+                task.wait(delay)
+            end
+        end)
+    else
+        if autoFTask then task.cancel(autoFTask); autoFTask = nil end
+        pcall(function()
+            VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.F, false, game)
+        end)
+    end
+end
+
+tSwitch.MouseButton1Click:Connect(function()
+    setActive(not active)
+end)
+
+close.MouseButton1Click:Connect(function()
+    if active then setActive(false) end
+    TweenService:Create(main, TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+        Size = UDim2.new(0, 0, 0, 0)
+    }):Play()
+    task.wait(0.3)
+    gui:Destroy()
+end)
+
+-- Drag Smooth
+local dragging, dragStart, startPos
+main.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = true
+        dragStart = input.Position
+        startPos = main.Position
+        input.Changed:Connect(function()
+            if input.UserInputState == Enum.UserInputState.End then dragging = false end
+        end)
+    end
+end)
+
+UIS.InputChanged:Connect(function(input)
+    if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+        local delta = input.Position - dragStart
+        main.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+    end
+end)
