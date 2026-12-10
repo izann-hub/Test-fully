@@ -1,0 +1,273 @@
+-- Xpiss Store - Liquid Glass Blur UI (Premium)
+-- Fitur: Macro Auto-F (tekan F terus-menerus)
+-- Takaran: tahan 0.05s, jeda 0.1s
+-- LocalScript di StarterPlayerScripts
+
+local Players = game:GetService("Players")
+local UIS = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+local VirtualInputManager = game:GetService("VirtualInputManager")
+local player = Players.LocalPlayer
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "XpissStore"
+gui.ResetOnSpawn = false
+gui.IgnoreGuiInset = true
+gui.DisplayOrder = 999
+gui.Parent = player:WaitForChild("PlayerGui")
+
+local blur = Instance.new("BlurEffect")
+blur.Size = 22
+blur.Parent = game.Lighting
+
+-- Root
+local main = Instance.new("Frame")
+main.Size = UDim2.new(0, 320, 0, 230)
+main.Position = UDim2.new(0.5, 0, 0.5, 0)
+main.AnchorPoint = Vector2.new(0.5, 0.5)
+main.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+main.BackgroundTransparency = 0.94
+main.BorderSizePixel = 0
+main.Active = true
+main.ClipsDescendants = true
+main.Parent = gui
+
+local corner = Instance.new("UICorner")
+corner.CornerRadius = UDim.new(0, 22)
+corner.Parent = main
+
+-- Lapisan gradient (premium feel)
+local grad = Instance.new("UIGradient")
+grad.Color = ColorSequence.new({
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 255, 255)),
+    ColorSequenceKeypoint.new(0.5, Color3.fromRGB(200, 220, 255)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(180, 190, 255)),
+})
+grad.Transparency = NumberSequence.new({
+    NumberSequenceKeypoint.new(0, 0.88),
+    NumberSequenceKeypoint.new(0.5, 0.94),
+    NumberSequenceKeypoint.new(1, 0.9),
+})
+grad.Rotation = 135
+grad.Parent = main
+
+-- Border
+local stroke = Instance.new("UIStroke")
+stroke.Color = Color3.fromRGB(255, 255, 255)
+stroke.Transparency = 0.65
+stroke.Thickness = 1.2
+stroke.Parent = main
+
+local innerStroke = Instance.new("UIStroke")
+innerStroke.Color = Color3.fromRGB(255, 255, 255)
+innerStroke.Transparency = 0.85
+innerStroke.Thickness = 0.6
+innerStroke.Parent = main
+
+-- Top highlight
+local highlight = Instance.new("Frame")
+highlight.Size = UDim2.new(1, -24, 0, 1)
+highlight.Position = UDim2.new(0, 12, 0, 8)
+highlight.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+highlight.BackgroundTransparency = 0.6
+highlight.BorderSizePixel = 0
+highlight.Parent = main
+
+local hlCorner = Instance.new("UICorner")
+hlCorner.CornerRadius = UDim.new(1, 0)
+hlCorner.Parent = highlight
+
+-- Shadow
+local shadow = Instance.new("ImageLabel")
+shadow.Name = "Shadow"
+shadow.Size = UDim2.new(1, 40, 1, 40)
+shadow.Position = UDim2.new(0.5, 0, 0.5, 0)
+shadow.AnchorPoint = Vector2.new(0.5, 0.5)
+shadow.BackgroundTransparency = 1
+shadow.Image = "rbxassetid://6014261993"
+shadow.ImageColor3 = Color3.fromRGB(0, 0, 0)
+shadow.ImageTransparency = 0.55
+shadow.ScaleType = Enum.ScaleType.Slice
+shadow.SliceCenter = Rect.new(49, 49, 450, 450)
+shadow.ZIndex = 0
+shadow.Parent = main
+
+-- Title
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, -44, 0, 30)
+title.Position = UDim2.new(0, 22, 0, 20)
+title.BackgroundTransparency = 1
+title.Text = "Xpiss Store"
+title.TextColor3 = Color3.fromRGB(255, 255, 255)
+title.TextSize = 22
+title.Font = Enum.Font.GothamBold
+title.TextXAlignment = Enum.TextXAlignment.Left
+title.ZIndex = 2
+title.Parent = main
+
+local sub = Instance.new("TextLabel")
+sub.Size = UDim2.new(1, -44, 0, 16)
+sub.Position = UDim2.new(0, 22, 0, 52)
+sub.BackgroundTransparency = 1
+sub.Text = "liquid glass blur • premium"
+sub.TextColor3 = Color3.fromRGB(230, 235, 255)
+sub.TextTransparency = 0.3
+sub.TextSize = 11
+sub.Font = Enum.Font.Gotham
+sub.TextXAlignment = Enum.TextXAlignment.Left
+sub.ZIndex = 2
+sub.Parent = main
+
+-- Tombol Macro Auto-F
+local macro = Instance.new("TextButton")
+macro.Size = UDim2.new(1, -44, 0, 58)
+macro.Position = UDim2.new(0, 22, 0, 84)
+macro.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+macro.BackgroundTransparency = 0.9
+macro.BorderSizePixel = 0
+macro.Text = "Macro Auto-F: OFF"
+macro.TextColor3 = Color3.fromRGB(255, 255, 255)
+macro.TextSize = 16
+macro.Font = Enum.Font.GothamSemibold
+macro.AutoButtonColor = false
+macro.ZIndex = 2
+macro.Parent = main
+
+local mc = Instance.new("UICorner")
+mc.CornerRadius = UDim.new(0, 14)
+mc.Parent = macro
+
+local ms = Instance.new("UIStroke")
+ms.Color = Color3.fromRGB(255, 255, 255)
+ms.Transparency = 0.82
+ms.Thickness = 1
+ms.Parent = macro
+
+local macroGrad = Instance.new("UIGradient")
+macroGrad.Color = ColorSequence.new({
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 255, 255)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(200, 210, 255)),
+})
+macroGrad.Transparency = NumberSequence.new({
+    NumberSequenceKeypoint.new(0, 0.88),
+    NumberSequenceKeypoint.new(1, 0.92),
+})
+macroGrad.Rotation = 90
+macroGrad.Parent = macro
+
+-- Konfigurasi macro (takaran)
+local HOLD_TIME = 0.05
+local DELAY_TIME = 0.1
+
+local active = false
+local autoFTask = nil
+
+local function setActive(state)
+    active = state
+    local tw = TweenService:Create(macro, TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+        BackgroundTransparency = state and 0.82 or 0.9,
+    })
+    tw:Play()
+    local twStroke = TweenService:Create(ms, TweenInfo.new(0.25), {
+        Transparency = state and 0.55 or 0.82,
+        Thickness = state and 1.4 or 1,
+    })
+    twStroke:Play()
+    macro.Text = state and "Macro Auto-F: ON" or "Macro Auto-F: OFF"
+
+    if state then
+        autoFTask = task.spawn(function()
+            while active do
+                pcall(function()
+                    VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.F, false, game)
+                end)
+                task.wait(HOLD_TIME)
+                pcall(function()
+                    VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.F, false, game)
+                end)
+                task.wait(DELAY_TIME)
+            end
+        end)
+    else
+        if autoFTask then task.cancel(autoFTask); autoFTask = nil end
+        pcall(function()
+            VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.F, false, game)
+        end)
+    end
+end
+
+macro.MouseButton1Click:Connect(function()
+    setActive(not active)
+end)
+
+-- Tombol Tutup
+local close = Instance.new("TextButton")
+close.Size = UDim2.new(1, -44, 0, 34)
+close.Position = UDim2.new(0, 22, 1, -50)
+close.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+close.BackgroundTransparency = 0.9
+close.BorderSizePixel = 0
+close.Text = "tutup"
+close.TextColor3 = Color3.fromRGB(255, 255, 255)
+close.TextSize = 13
+close.Font = Enum.Font.GothamSemibold
+close.AutoButtonColor = false
+close.ZIndex = 2
+close.Parent = main
+
+local cc = Instance.new("UICorner")
+cc.CornerRadius = UDim.new(0, 12)
+cc.Parent = close
+
+local cs = Instance.new("UIStroke")
+cs.Color = Color3.fromRGB(255, 255, 255)
+cs.Transparency = 0.82
+cs.Thickness = 1
+cs.Parent = close
+
+close.MouseButton1Click:Connect(function()
+    if active then setActive(false) end
+    local tw = TweenService:Create(main, TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+        Size = UDim2.new(0, 0, 0, 0),
+        BackgroundTransparency = 1,
+    })
+    tw:Play()
+    tw.Completed:Connect(function()
+        gui:Destroy()
+        blur:Destroy()
+    end)
+end)
+
+-- Drag smooth
+local dragging = false
+local dragStart = nil
+local startPos = nil
+
+local function updateDrag(input)
+    local delta = input.Position - dragStart
+    main.Position = UDim2.new(
+        startPos.X.Scale, startPos.X.Offset + delta.X,
+        startPos.Y.Scale, startPos.Y.Offset + delta.Y
+    )
+end
+
+main.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1
+    or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = true
+        dragStart = input.Position
+        startPos = main.Position
+        input.Changed:Connect(function()
+            if input.UserInputState == Enum.UserInputState.End then
+                dragging = false
+            end
+        end)
+    end
+end)
+
+UIS.InputChanged:Connect(function(input)
+    if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement
+    or input.UserInputType == Enum.UserInputType.Touch) then
+        updateDrag(input)
+    end
+end)
