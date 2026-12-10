@@ -1,24 +1,37 @@
 -- ============================================================
--- XPISS STORE UI (Abyss UI - Ungu Muda & Ungu Tua)
+-- XPISS STORE UI (Linoria - Ungu Muda & Ungu Tua)
 -- Fitur: Macro Auto-F (tekan F terus-menerus)
 -- Takaran: tahan 0.035-0.05s, jeda acak 0.12-0.25s
 -- ============================================================
 
-local Abyss = loadstring(game:HttpGet("https://raw.githubusercontent.com/ro0ti/Roblox-Scripting-UI/main/Abyss%20Lib/Main.lua"))()
+local repo = 'https://raw.githubusercontent.com/violin-suzutsuki/LinoriaLib/main/'
+
+local Library = loadstring(game:HttpGet(repo .. 'Library.lua'))()
+local ThemeManager = loadstring(game:HttpGet(repo .. 'addons/ThemeManager.lua'))()
+local SaveManager = loadstring(game:HttpGet(repo .. 'addons/SaveManager.lua'))()
 
 -- TAKARAN WARNA
 local PurpleLight = Color3.fromRGB(200, 160, 255) -- Ungu Muda
 local PurpleDark = Color3.fromRGB(45, 25, 65)     -- Ungu Tua
 
--- Buat Window (Struktur Abyss)
-local Window = Abyss:Window({
-    Name = "Xpiss Store",
-    SubTitle = "Premium Macro",
-    Accent = PurpleLight,
-    Background = PurpleDark
+-- Buat Window
+local Window = Library:CreateWindow({
+    Title = 'Xpiss Store',
+    Center = true,
+    AutoShow = true,
+    TabPadding = 8,
+    MenuFadeTime = 0.2
 })
 
-local Tab = Window:Tab("Macro")
+local Tabs = {
+    Main = Window:AddTab('Macro'),
+    ['UI Settings'] = Window:AddTab('UI Settings')
+}
+
+-- Paksa Tema Ungu
+Library.AccentColor = PurpleLight
+Library.BackgroundColor = PurpleDark
+Library:UpdateColorsUsingRegistry()
 
 -- Logika Macro Auto-F
 local VirtualInputManager = game:GetService("VirtualInputManager")
@@ -31,9 +44,13 @@ local function randomRange(min, max)
     return min + math.random() * (max - min)
 end
 
-Tab:Toggle({
-    Name = "Macro Auto-F (Tekan F)",
+-- Buat Toggle di Tab Macro
+local LeftGroup = Tabs.Main:AddLeftGroupbox('Settings')
+
+LeftGroup:AddToggle('MacroAutoF', {
+    Text = 'Macro Auto-F (Tekan F)',
     Default = false,
+    Tooltip = 'Menekan F secara terus-menerus',
     Callback = function(state)
         active = state
         if active then
@@ -59,3 +76,15 @@ Tab:Toggle({
         end
     end
 })
+
+-- Setup Manager (Linoria)
+local Options = Library.Options
+Library.ToggleKeybind = Options.MenuKeybind
+ThemeManager:SetLibrary(Library)
+SaveManager:SetLibrary(Library)
+SaveManager:IgnoreThemeSettings()
+SaveManager:SetIgnoreIndexes({ 'MenuKeybind' })
+ThemeManager:SetFolder('XpissStore')
+SaveManager:SetFolder('XpissStore/Configs')
+SaveManager:BuildConfigSection(Tabs['UI Settings'])
+ThemeManager:ApplyToTab(Tabs['UI Settings'])
