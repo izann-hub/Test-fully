@@ -1,6 +1,7 @@
 -- Xpiss Store - Liquid Glass Blur UI (Premium)
 -- Fitur: Macro Auto-F (tekan F terus-menerus)
--- Takaran: tahan 0.04s, jeda acak 0.12–0.25s (anti-pola)
+-- Takaran: tahan 0.035-0.05s, jeda acak 0.12-0.25s (anti-pola)
+-- Blur: HANYA di dalam UI (bukan full screen)
 -- LocalScript di StarterPlayerScripts
 
 local Players = game:GetService("Players")
@@ -15,10 +16,6 @@ gui.ResetOnSpawn = false
 gui.IgnoreGuiInset = true
 gui.DisplayOrder = 999
 gui.Parent = player:WaitForChild("PlayerGui")
-
-local blur = Instance.new("BlurEffect")
-blur.Size = 22
-blur.Parent = game.Lighting
 
 -- Root
 local main = Instance.new("Frame")
@@ -155,7 +152,7 @@ macroGrad.Transparency = NumberSequence.new({
 macroGrad.Rotation = 90
 macroGrad.Parent = macro
 
--- Konfigurasi macro (takaran anti-pola)
+-- Konfigurasi macro
 local HOLD_TIME_MIN = 0.035
 local HOLD_TIME_MAX = 0.05
 local DELAY_TIME_MIN = 0.12
@@ -242,7 +239,6 @@ close.MouseButton1Click:Connect(function()
     tw:Play()
     tw.Completed:Connect(function()
         gui:Destroy()
-        blur:Destroy()
     end)
 end)
 
