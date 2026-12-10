@@ -1,32 +1,26 @@
 -- ============================================================
--- XPISS STORE UI (WindUI - Ungu Muda & Ungu Tua)
+-- XPISS STORE UI (Cerberus - Ungu Muda & Ungu Tua)
 -- Fitur: Macro Auto-F (tekan F terus-menerus)
 -- Takaran: tahan 0.035-0.05s, jeda acak 0.12-0.25s
 -- ============================================================
 
-local WindUI = loadstring(game:HttpGet("https://github.com/Footagesus/WindUI/releases/latest/download/main.lua"))()
+local Cerberus = loadstring(game:HttpGet("https://raw.githubusercontent.com/Cerberus-UI/Cerberus/main/Cerberus.lua"))()
 
 -- TAKARAN WARNA
 local PurpleLight = Color3.fromRGB(200, 160, 255) -- Ungu Muda
 local PurpleDark = Color3.fromRGB(45, 25, 65)     -- Ungu Tua
 
 -- Buat Window
-local Window = WindUI:CreateWindow({
+local Window = Cerberus:CreateWindow({
     Title = "Xpiss Store",
-    Icon = "rbxassetid://131145598162617",
-    Author = "Dark Angel",
-    Folder = "XpissStore",
-    Size = UDim2.fromOffset(580, 460),
-    Transparent = true,
+    Subtitle = "Premium Macro",
     Theme = "Dark",
-    SideBarWidth = 200,
-    Background = PurpleDark,
     Accent = PurpleLight,
-    TextColor = PurpleLight
+    Background = PurpleDark,
+    Text = PurpleLight
 })
 
--- Tab
-local Tab = Window:Tab({ Title = "Macro", Icon = "settings" })
+local Tab = Window:AddTab("Macro")
 
 -- Logika Macro Auto-F
 local VirtualInputManager = game:GetService("VirtualInputManager")
@@ -39,9 +33,9 @@ local function randomRange(min, max)
     return min + math.random() * (max - min)
 end
 
-Tab:Toggle({
+Tab:AddToggle({
     Title = "Macro Auto-F (Tekan F)",
-    Desc = "Menekan F secara terus-menerus",
+    Description = "Menekan F secara terus-menerus",
     Default = false,
     Callback = function(state)
         active = state
