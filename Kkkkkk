@@ -1,24 +1,25 @@
 -- ============================================================
--- XPISS STORE UI (Pepsi's UI Library - Ungu Muda & Ungu Tua)
+-- XPISS STORE UI (Atlas - Ungu Muda & Ungu Tua)
 -- Fitur: Macro Auto-F (tekan F terus-menerus)
 -- Takaran: tahan 0.035-0.05s, jeda acak 0.12-0.25s
 -- ============================================================
 
-local Pepsi = loadstring(game:HttpGet("https://raw.githubusercontent.com/ro0ti/Roblox-Scripting-UI/main/Pepsi%27s%20UI%20Library/Main.lua"))()
+local Atlas = loadstring(game:HttpGet("https://raw.githubusercontent.com/ro0ti/Roblox-Scripting-UI/main/Atlas%20Lib/Main.lua"))()
 
 -- TAKARAN WARNA
 local PurpleLight = Color3.fromRGB(200, 160, 255) -- Ungu Muda
 local PurpleDark = Color3.fromRGB(45, 25, 65)     -- Ungu Tua
 
 -- Buat Window
-local Window = Pepsi:CreateWindow({
+local Window = Atlas:CreateWindow({
     Title = "Xpiss Store",
     SubTitle = "Premium Macro",
+    Theme = "Dark",
     Accent = PurpleLight,
     Background = PurpleDark
 })
 
-local Tab = Window:AddTab("Macro")
+local Tab = Window:CreateTab("Macro")
 
 -- Logika Macro Auto-F
 local VirtualInputManager = game:GetService("VirtualInputManager")
@@ -31,7 +32,7 @@ local function randomRange(min, max)
     return min + math.random() * (max - min)
 end
 
-Tab:AddToggle({
+Tab:CreateToggle({
     Title = "Macro Auto-F (Tekan F)",
     Description = "Menekan F secara terus-menerus",
     Default = false,
