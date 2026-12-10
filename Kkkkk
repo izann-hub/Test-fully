@@ -1,26 +1,24 @@
 -- ============================================================
--- XPISS STORE UI (Discord UI Lib - Ungu Muda & Ungu Tua)
+-- XPISS STORE UI (Pepsi's UI Library - Ungu Muda & Ungu Tua)
 -- Fitur: Macro Auto-F (tekan F terus-menerus)
 -- Takaran: tahan 0.035-0.05s, jeda acak 0.12-0.25s
 -- ============================================================
 
-local DiscordUI = loadstring(game:HttpGet("https://raw.githubusercontent.com/ro0ti/Roblox-Scripting-UI/main/Discord%20UI%20Lib/Main.lua"))()
+local Pepsi = loadstring(game:HttpGet("https://raw.githubusercontent.com/ro0ti/Roblox-Scripting-UI/main/Pepsi%27s%20UI%20Library/Main.lua"))()
 
 -- TAKARAN WARNA
 local PurpleLight = Color3.fromRGB(200, 160, 255) -- Ungu Muda
 local PurpleDark = Color3.fromRGB(45, 25, 65)     -- Ungu Tua
 
 -- Buat Window
-local Window = DiscordUI:CreateWindow({
+local Window = Pepsi:CreateWindow({
     Title = "Xpiss Store",
     SubTitle = "Premium Macro",
-    Theme = "Dark",
     Accent = PurpleLight,
-    Background = PurpleDark,
-    TextColor = PurpleLight
+    Background = PurpleDark
 })
 
-local Tab = Window:AddTab("Macro", "settings")
+local Tab = Window:AddTab("Macro")
 
 -- Logika Macro Auto-F
 local VirtualInputManager = game:GetService("VirtualInputManager")
