@@ -1,6 +1,6 @@
 -- Xpiss Store - Liquid Glass Blur UI (Premium)
 -- Fitur: Macro Auto-F (tekan F terus-menerus)
--- Takaran: tahan 0.05s, jeda 0.1s
+-- Takaran: tahan 0.04s, jeda acak 0.12–0.25s (anti-pola)
 -- LocalScript di StarterPlayerScripts
 
 local Players = game:GetService("Players")
@@ -155,12 +155,18 @@ macroGrad.Transparency = NumberSequence.new({
 macroGrad.Rotation = 90
 macroGrad.Parent = macro
 
--- Konfigurasi macro (takaran)
-local HOLD_TIME = 0.05
-local DELAY_TIME = 0.1
+-- Konfigurasi macro (takaran anti-pola)
+local HOLD_TIME_MIN = 0.035
+local HOLD_TIME_MAX = 0.05
+local DELAY_TIME_MIN = 0.12
+local DELAY_TIME_MAX = 0.25
 
 local active = false
 local autoFTask = nil
+
+local function randomRange(min, max)
+    return min + math.random() * (max - min)
+end
 
 local function setActive(state)
     active = state
@@ -178,14 +184,16 @@ local function setActive(state)
     if state then
         autoFTask = task.spawn(function()
             while active do
+                local hold = randomRange(HOLD_TIME_MIN, HOLD_TIME_MAX)
+                local delay = randomRange(DELAY_TIME_MIN, DELAY_TIME_MAX)
                 pcall(function()
                     VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.F, false, game)
                 end)
-                task.wait(HOLD_TIME)
+                task.wait(hold)
                 pcall(function()
                     VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.F, false, game)
                 end)
-                task.wait(DELAY_TIME)
+                task.wait(delay)
             end
         end)
     else
