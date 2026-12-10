@@ -1,5 +1,5 @@
 -- ============================================================
--- XPISS STORE UI (Liquid Glass Modul - Final)
+-- XPISS STORE UI (Liquid Glass Fix - Tekstur Baru)
 -- Fitur: Macro Auto-F (tekan F terus-menerus)
 -- Takaran: tahan 0.035-0.05s, jeda acak 0.12-0.25s
 -- ============================================================
@@ -16,7 +16,7 @@ local PurpleLight = Color3.fromRGB(200, 160, 255)
 local PurpleDark = Color3.fromRGB(35, 20, 50)
 
 -- ============================================================
--- 1. MODUL LIQUID GLASS (Dari file yang kau berikan)
+-- 1. MODUL LIQUID GLASS (Fix Gambar)
 -- ============================================================
 local LiquidGlass = {}
 LiquidGlass.__index = LiquidGlass
@@ -32,8 +32,9 @@ local DEFAULT_CONFIG = {
 	StrokeTransparency = 0.55,
 	ShimmerSpeed = 4,
 	FrameRate = 30,
-	BlurImage = "rbxassetid://9968342653", -- Gambar kaca es
-	BlurImageTransparency = 0.2,
+	-- FIX: Ganti dengan ID tekstur frosted glass yang lebih halus (tidak bergaris)
+	BlurImage = "rbxassetid://1255756534", 
+	BlurImageTransparency = 0.5, -- Dibuat transparan agar tidak menutupi warna ungu
 	BlurImageScaleType = Enum.ScaleType.Crop,
 }
 
@@ -78,7 +79,7 @@ function LiquidGlass.new(parent, config)
 		backdrop.Size = UDim2.fromScale(1, 1)
 		backdrop.Image = config.BlurImage
 		backdrop.ImageTransparency = config.BlurImageTransparency
-		backdrop.ImageColor3 = PurpleDark -- Warnai gambar jadi ungu gelap
+		backdrop.ImageColor3 = Color3.fromRGB(255, 255, 255) -- FIX: Kembalikan ke putih agar tidak jadi garis ungu
 		backdrop.ScaleType = config.BlurImageScaleType
 		backdrop.BackgroundTransparency = 1
 		backdrop.BorderSizePixel = 0
@@ -319,7 +320,7 @@ end
 
 tSwitch.MouseButton1Click:Connect(function()
     setActive(not active)
-    panel:Pulse() -- Efek mencair dari modul
+    panel:Pulse() 
 end)
 
 -- Drag Smooth
