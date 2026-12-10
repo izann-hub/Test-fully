@@ -1,0 +1,100 @@
+-- ============================================================
+-- XPISS STORE UI (Fluent - Ungu Muda & Ungu Tua)
+-- Fitur: Macro Auto-F (tekan F terus-menerus)
+-- Takaran: tahan 0.035-0.05s, jeda acak 0.12-0.25s
+-- ============================================================
+
+local Fluent = loadstring(game:HttpGet("https://github.com/dawid-scripts/Fluent/releases/latest/download/main.lua"))()
+local SaveManager = loadstring(game:HttpGet("https://raw.githubusercontent.com/dawid-scripts/Fluent/master/Addons/SaveManager.lua"))()
+local InterfaceManager = loadstring(game:HttpGet("https://raw.githubusercontent.com/dawid-scripts/Fluent/master/Addons/InterfaceManager.lua"))()
+
+-- TAKARAN WARNA
+local PurpleLight = Color3.fromRGB(200, 160, 255) -- Ungu Muda
+local PurpleDark = Color3.fromRGB(45, 25, 65)     -- Ungu Tua
+
+local Window = Fluent:CreateWindow({
+    Title = "Xpiss Store",
+    SubTitle = "Premium Macro",
+    TabWidth = 160,
+    Size = UDim2.fromOffset(580, 460),
+    Acrylic = true,
+    Theme = "Dark",
+    MinimizeKey = Enum.KeyCode.RightControl
+})
+
+-- FORCE TEMA WARNA
+local Tabs = {
+    Main = Window:AddTab({ Title = "Macro", Icon = "settings" })
+}
+
+-- Logika Macro Auto-F
+local VirtualInputManager = game:GetService("VirtualInputManager")
+local HOLD_TIME_MIN, HOLD_TIME_MAX = 0.035, 0.05
+local DELAY_TIME_MIN, DELAY_TIME_MAX = 0.12, 0.25
+local active = false
+local autoFTask = nil
+
+local function randomRange(min, max)
+    return min + math.random() * (max - min)
+end
+
+Tabs.Main:AddToggle("MacroAutoF", {
+    Title = "Macro Auto-F (Tekan F)",
+    Description = "Menekan F secara terus-menerus",
+    Default = false,
+    Callback = function(state)
+        active = state
+        if active then
+            autoFTask = task.spawn(function()
+                while active do
+                    local hold = randomRange(HOLD_TIME_MIN, HOLD_TIME_MAX)
+                    local delay = randomRange(DELAY_TIME_MIN, DELAY_TIME_MAX)
+                    pcall(function()
+                        VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.F, false, game)
+                    end)
+                    task.wait(hold)
+                    pcall(function()
+                        VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.F, false, game)
+                    end)
+                    task.wait(delay)
+                end
+            end)
+        else
+            if autoFTask then task.cancel(autoFTask); autoFTask = nil end
+            pcall(function()
+                VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.F, false, game)
+            end)
+        end
+    end
+})
+
+-- Override Warna UI setelah UI dimuat
+task.spawn(function()
+    task.wait(1)
+    local coreGui = game:GetService("CoreGui")
+    local fluentGui
+    for _, gui in pairs(coreGui:GetChildren()) do
+        if gui.Name == "Fluent" then fluentGui = gui; break end
+    end
+    if fluentGui then
+        for _, obj in pairs(fluentGui:GetDescendants()) do
+            if obj:IsA("Frame") or obj:IsA("TextButton") then
+                if obj.BackgroundColor3 == Color3.fromRGB(20, 20, 20) or obj.BackgroundColor3 == Color3.fromRGB(25, 25, 30) then
+                    obj.BackgroundColor3 = PurpleDark
+                end
+            end
+            if obj:IsA("TextLabel") or obj:IsA("TextButton") then
+                if obj.TextColor3 == Color3.fromRGB(255, 255, 255) then
+                    obj.TextColor3 = PurpleLight
+                end
+            end
+        end
+    end
+end)
+
+local Options = Fluent.Options
+SaveManager:SetLibrary(Fluent)
+InterfaceManager:SetLibrary(Fluent)
+InterfaceManager:SetFolder("XpissStore")
+SaveManager:BuildConfigSection(Tabs.Main)
+InterfaceManager:ApplyToTab(Tabs.Main)
