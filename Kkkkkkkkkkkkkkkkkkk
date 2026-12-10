@@ -1,0 +1,280 @@
+-- Xpiss Store UI (Fixed)
+-- Premium style | Black background | Bright purple edges & shadow
+
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+local VirtualInputManager = game:GetService("VirtualInputManager")
+
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+-- Warna
+local BLACK = Color3.fromRGB(0, 0, 0)
+local PURPLE = Color3.fromRGB(170, 0, 255)
+local PURPLE_DIM = Color3.fromRGB(100, 0, 170)
+local WHITE = Color3.fromRGB(255, 255, 255)
+local GRAY = Color3.fromRGB(180, 180, 180)
+
+-- Hapus UI lama jika ada
+local old = playerGui:FindFirstChild("XpissStore")
+if old then old:Destroy() end
+
+-- ===== SCREEN GUI =====
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "XpissStore"
+screenGui.ResetOnSpawn = false
+screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+screenGui.IgnoreGuiInset = true
+screenGui.Parent = playerGui
+
+-- ===== MAIN FRAME =====
+local main = Instance.new("Frame")
+main.Name = "Main"
+main.Size = UDim2.new(0, 320, 0, 220)
+main.Position = UDim2.new(0.5, -160, 0.5, -110)
+main.BackgroundColor3 = BLACK
+main.BorderSizePixel = 0
+main.Active = true
+main.Parent = screenGui
+
+local shadow = Instance.new("UIStroke")
+shadow.Color = PURPLE
+shadow.Thickness = 3
+shadow.Transparency = 0.2
+shadow.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+shadow.Parent = main
+
+local corner = Instance.new("UICorner")
+corner.CornerRadius = UDim.new(0, 10)
+corner.Parent = main
+
+local glow = Instance.new("Frame")
+glow.Name = "Glow"
+glow.Size = UDim2.new(1, 12, 1, 12)
+glow.Position = UDim2.new(0, -6, 0, -6)
+glow.BackgroundColor3 = PURPLE
+glow.BackgroundTransparency = 0.85
+glow.BorderSizePixel = 0
+glow.ZIndex = -1
+glow.Parent = main
+
+local glowCorner = Instance.new("UICorner")
+glowCorner.CornerRadius = UDim.new(0, 14)
+glowCorner.Parent = glow
+
+-- ===== TITLE BAR =====
+local titleBar = Instance.new("Frame")
+titleBar.Name = "TitleBar"
+titleBar.Size = UDim2.new(1, 0, 0, 40)
+titleBar.BackgroundColor3 = Color3.fromRGB(15, 0, 25)
+titleBar.BorderSizePixel = 0
+titleBar.Parent = main
+
+local titleCorner = Instance.new("UICorner")
+titleCorner.CornerRadius = UDim.new(0, 10)
+titleCorner.Parent = titleBar
+
+local title = Instance.new("TextLabel")
+title.Name = "Title"
+title.Size = UDim2.new(1, -20, 1, 0)
+title.Position = UDim2.new(0, 15, 0, 0)
+title.BackgroundTransparency = 1
+title.Text = "XPISS STORE"
+title.TextColor3 = PURPLE
+title.Font = Enum.Font.GothamBold
+title.TextSize = 20
+title.TextXAlignment = Enum.TextXAlignment.Left
+title.Parent = titleBar
+
+local line = Instance.new("Frame")
+line.Size = UDim2.new(1, -30, 0, 1)
+line.Position = UDim2.new(0, 15, 1, -1)
+line.BackgroundColor3 = PURPLE
+line.BorderSizePixel = 0
+line.Parent = titleBar
+
+-- ===== FEATURE: MACRO F =====
+local featureFrame = Instance.new("Frame")
+featureFrame.Name = "MacroF"
+featureFrame.Size = UDim2.new(1, -40, 0, 60)
+featureFrame.Position = UDim2.new(0, 20, 0, 70)
+featureFrame.BackgroundColor3 = Color3.fromRGB(20, 0, 30)
+featureFrame.BorderSizePixel = 0
+featureFrame.Parent = main
+
+local featCorner = Instance.new("UICorner")
+featCorner.CornerRadius = UDim.new(0, 8)
+featCorner.Parent = featureFrame
+
+local featStroke = Instance.new("UIStroke")
+featStroke.Color = PURPLE_DIM
+featStroke.Thickness = 1
+featStroke.Parent = featureFrame
+
+local featLabel = Instance.new("TextLabel")
+featLabel.Size = UDim2.new(1, -80, 1, 0)
+featLabel.Position = UDim2.new(0, 15, 0, 0)
+featLabel.BackgroundTransparency = 1
+featLabel.Text = "MACRO F"
+featLabel.TextColor3 = WHITE
+featLabel.Font = Enum.Font.GothamSemibold
+featLabel.TextSize = 16
+featLabel.TextXAlignment = Enum.TextXAlignment.Left
+featLabel.Parent = featureFrame
+
+-- ===== SAKLAR =====
+local toggleBtn = Instance.new("TextButton")
+toggleBtn.Name = "Toggle"
+toggleBtn.Size = UDim2.new(0, 50, 0, 26)
+toggleBtn.Position = UDim2.new(1, -65, 0.5, -13)
+toggleBtn.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+toggleBtn.BorderSizePixel = 0
+toggleBtn.Text = ""
+toggleBtn.AutoButtonColor = false
+toggleBtn.Parent = featureFrame
+
+local toggleCorner = Instance.new("UICorner")
+toggleCorner.CornerRadius = UDim.new(1, 0)
+toggleCorner.Parent = toggleBtn
+
+local knob = Instance.new("Frame")
+knob.Name = "Knob"
+knob.Size = UDim2.new(0, 20, 0, 20)
+knob.Position = UDim2.new(0, 3, 0.5, -10)
+knob.BackgroundColor3 = WHITE
+knob.BorderSizePixel = 0
+knob.Parent = toggleBtn
+
+local knobCorner = Instance.new("UICorner")
+knobCorner.CornerRadius = UDim.new(1, 0)
+knobCorner.Parent = knob
+
+-- ===== STATUS LABEL =====
+local statusLabel = Instance.new("TextLabel")
+statusLabel.Name = "Status"
+statusLabel.Size = UDim2.new(1, -40, 0, 25)
+statusLabel.Position = UDim2.new(0, 20, 1, -40)
+statusLabel.BackgroundTransparency = 1
+statusLabel.Text = "Status: OFF"
+statusLabel.TextColor3 = GRAY
+statusLabel.Font = Enum.Font.Gotham
+statusLabel.TextSize = 13
+statusLabel.TextXAlignment = Enum.TextXAlignment.Left
+statusLabel.Parent = main
+
+-- ===== MACRO F LOGIC (FIXED) =====
+local macroEnabled = false
+local macroTask = nil
+
+local HOLD_TIME_MIN = 0.035
+local HOLD_TIME_MAX = 0.05
+local DELAY_TIME_MIN = 0.12
+local DELAY_TIME_MAX = 0.25
+
+local function randomRange(min, max)
+    return min + math.random() * (max - min)
+end
+
+local function startMacro()
+    if macroTask then return end
+    macroTask = task.spawn(function()
+        while macroEnabled do
+            local hold = randomRange(HOLD_TIME_MIN, HOLD_TIME_MAX)
+            local delay = randomRange(DELAY_TIME_MIN, DELAY_TIME_MAX)
+            
+            pcall(function()
+                VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.F, false, game)
+            end)
+            task.wait(hold)
+            pcall(function()
+                VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.F, false, game)
+            end)
+            task.wait(delay)
+        end
+    end)
+end
+
+local function stopMacro()
+    macroEnabled = false
+    if macroTask then
+        task.cancel(macroTask)
+        macroTask = nil
+    end
+    pcall(function()
+        VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.F, false, game)
+    end)
+end
+
+-- Animasi saklar
+local function setToggle(state)
+    macroEnabled = state
+    local targetPos
+    local targetColor
+    if state then
+        targetPos = UDim2.new(1, -23, 0.5, -10)
+        targetColor = PURPLE
+        statusLabel.Text = "Status: ON"
+        statusLabel.TextColor3 = PURPLE
+        startMacro()
+    else
+        targetPos = UDim2.new(0, 3, 0.5, -10)
+        targetColor = Color3.fromRGB(50, 50, 50)
+        statusLabel.Text = "Status: OFF"
+        statusLabel.TextColor3 = GRAY
+        stopMacro()
+    end
+    TweenService:Create(knob, TweenInfo.new(0.2, Enum.EasingStyle.Quad), {Position = targetPos}):Play()
+    TweenService:Create(toggleBtn, TweenInfo.new(0.2), {BackgroundColor3 = targetColor}):Play()
+end
+
+toggleBtn.MouseButton1Click:Connect(function()
+    setToggle(not macroEnabled)
+end)
+
+-- ===== EFEK HOVER PREMIUM =====
+toggleBtn.MouseEnter:Connect(function()
+    TweenService:Create(toggleBtn, TweenInfo.new(0.15), {BackgroundTransparency = 0.2}):Play()
+end)
+toggleBtn.MouseLeave:Connect(function()
+    TweenService:Create(toggleBtn, TweenInfo.new(0.15), {BackgroundTransparency = 0}):Play()
+end)
+
+-- ===== PULSE GLOW =====
+task.spawn(function()
+    while screenGui.Parent do
+        TweenService:Create(shadow, TweenInfo.new(1.2, Enum.EasingStyle.Sine), {Transparency = 0.6}):Play()
+        task.wait(1.2)
+        TweenService:Create(shadow, TweenInfo.new(1.2, Enum.EasingStyle.Sine), {Transparency = 0.2}):Play()
+        task.wait(1.2)
+    end
+end)
+
+-- ===== DRAG SYSTEM (SMOOTH) =====
+local dragging, dragInput, dragStart, startPos
+
+titleBar.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = true
+        dragStart = input.Position
+        startPos = main.Position
+        input.Changed:Connect(function()
+            if input.UserInputState == Enum.UserInputState.End then dragging = false end
+        end)
+    end
+end)
+
+titleBar.InputChanged:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+        dragInput = input
+    end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+    if input == dragInput and dragging then
+        local delta = input.Position - dragStart
+        main.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+    end
+end)
+
+print("[Xpiss Store] UI loaded & Fixed. Macro F ready.")
