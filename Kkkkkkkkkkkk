@@ -1,0 +1,250 @@
+-- ============================================================
+-- XPISS STORE UI (Frosted Glass + Shimmer - Tanpa Global Blur)
+-- Fitur: Macro Auto-F (tekan F terus-menerus)
+-- Takaran: tahan 0.035-0.05s, jeda acak 0.12-0.25s
+-- ============================================================
+
+local Players = game:GetService("Players")
+local UIS = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+local VirtualInputManager = game:GetService("VirtualInputManager")
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+-- TAKARAN WARNA
+local PurpleLight = Color3.fromRGB(200, 160, 255)
+local PurpleDark = Color3.fromRGB(35, 20, 50)
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "XpissStore"
+gui.ResetOnSpawn = false
+gui.IgnoreGuiInset = true
+gui.DisplayOrder = 999
+gui.Parent = playerGui
+
+-- 1. ROOT UI (Kaca Dasar)
+local main = Instance.new("Frame")
+main.Size = UDim2.new(0, 340, 0, 220)
+main.Position = UDim2.new(0.5, 0, 0.5, 0)
+main.AnchorPoint = Vector2.new(0.5, 0.5)
+main.BackgroundColor3 = PurpleDark
+main.BackgroundTransparency = 0.4
+main.BorderSizePixel = 0
+main.Active = true
+main.ClipsDescendants = true
+main.Parent = gui
+
+local corner = Instance.new("UICorner")
+corner.CornerRadius = UDim.new(0, 16)
+corner.Parent = main
+
+local stroke = Instance.new("UIStroke")
+stroke.Color = PurpleLight
+stroke.Transparency = 0.5
+stroke.Thickness = 1.5
+stroke.Parent = main
+
+-- 2. FAKE BLUR TEXTURE (Gambar kaca es)
+local blurTexture = Instance.new("ImageLabel")
+blurTexture.Size = UDim2.new(1, 0, 1, 0)
+blurTexture.BackgroundTransparency = 1
+-- ID gambar frosted glass/noise (bawaan Roblox atau upload sendiri)
+blurTexture.Image = "rbxassetid://9968342653" 
+blurTexture.ImageColor3 = PurpleDark
+blurTexture.ImageTransparency = 0.3
+blurTexture.ScaleType = Enum.ScaleType.Crop
+blurTexture.ZIndex = 1
+blurTexture.Parent = main
+
+-- 3. SHIMMER EFFECT (Dari modul Liquid Glass kau)
+local shimmer = Instance.new("Frame")
+shimmer.Size = UDim2.fromScale(1, 1)
+shimmer.BackgroundColor3 = Color3.new(1, 1, 1)
+shimmer.BackgroundTransparency = 1
+shimmer.BorderSizePixel = 0
+shimmer.ClipsDescendants = true
+shimmer.ZIndex = 2
+shimmer.Parent = main
+
+local shimmerCorner = corner:Clone()
+shimmerCorner.Parent = shimmer
+
+local gradient = Instance.new("UIGradient")
+gradient.Color = ColorSequence.new({
+	ColorSequenceKeypoint.new(0.00, PurpleLight),
+	ColorSequenceKeypoint.new(0.50, Color3.fromRGB(120, 120, 120)),
+	ColorSequenceKeypoint.new(1.00, PurpleLight),
+})
+gradient.Transparency = NumberSequence.new({
+	NumberSequenceKeypoint.new(0.00, 0.85),
+	NumberSequenceKeypoint.new(0.50, 0.55),
+	NumberSequenceKeypoint.new(1.00, 0.85),
+})
+gradient.Parent = shimmer
+
+-- Animasi Shimmer
+task.spawn(function()
+	while gui.Parent do
+		local t = os.clock() * 4
+		gradient.Rotation = t % 360
+		gradient.Offset = Vector2.new(math.sin(t * 0.3) * 0.15, math.cos(t * 0.2) * 0.10)
+		task.wait(1/30)
+	end
+end)
+
+-- 4. TITLE & UI
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, -40, 0, 30)
+title.Position = UDim2.new(0, 20, 0, 20)
+title.BackgroundTransparency = 1
+title.Text = "Xpiss Store"
+title.TextColor3 = PurpleLight
+title.TextSize = 22
+title.Font = Enum.Font.GothamBold
+title.TextXAlignment = Enum.TextXAlignment.Left
+title.ZIndex = 3
+title.Parent = main
+
+local sub = Instance.new("TextLabel")
+sub.Size = UDim2.new(1, -40, 0, 16)
+sub.Position = UDim2.new(0, 20, 0, 50)
+sub.BackgroundTransparency = 1
+sub.Text = "Liquid Glass"
+sub.TextColor3 = PurpleLight
+sub.TextTransparency = 0.4
+sub.TextSize = 12
+sub.Font = Enum.Font.Gotham
+sub.TextXAlignment = Enum.TextXAlignment.Left
+sub.ZIndex = 3
+sub.Parent = main
+
+-- 5. TOGGLE SWITCH (Saklar)
+local toggleCont = Instance.new("Frame")
+toggleCont.Size = UDim2.new(1, -40, 0, 50)
+toggleCont.Position = UDim2.new(0, 20, 0, 85)
+toggleCont.BackgroundColor3 = PurpleDark
+toggleCont.BackgroundTransparency = 0.6
+toggleCont.BorderSizePixel = 0
+toggleCont.ZIndex = 3
+toggleCont.Parent = main
+
+local tcCorner = Instance.new("UICorner")
+tcCorner.CornerRadius = UDim.new(0, 10)
+tcCorner.Parent = toggleCont
+
+local tcStroke = Instance.new("UIStroke")
+tcStroke.Color = PurpleLight
+tcStroke.Transparency = 0.6
+tcStroke.Thickness = 1
+tcStroke.Parent = toggleCont
+
+local tLabel = Instance.new("TextLabel")
+tLabel.Size = UDim2.new(1, -80, 1, 0)
+tLabel.Position = UDim2.new(0, 15, 0, 0)
+tLabel.BackgroundTransparency = 1
+tLabel.Text = "Macro Auto-F"
+tLabel.TextColor3 = PurpleLight
+tLabel.TextSize = 15
+tLabel.Font = Enum.Font.GothamSemibold
+tLabel.TextXAlignment = Enum.TextXAlignment.Left
+tLabel.ZIndex = 3
+tLabel.Parent = toggleCont
+
+local tSwitch = Instance.new("TextButton")
+tSwitch.Size = UDim2.new(0, 44, 0, 24)
+tSwitch.Position = UDim2.new(1, -59, 0.5, -12)
+tSwitch.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+tSwitch.BorderSizePixel = 0
+tSwitch.Text = ""
+tSwitch.AutoButtonColor = false
+tSwitch.ZIndex = 3
+tSwitch.Parent = toggleCont
+
+local tsCorner = Instance.new("UICorner")
+tsCorner.CornerRadius = UDim.new(1, 0)
+tsCorner.Parent = tSwitch
+
+local tKnob = Instance.new("Frame")
+tKnob.Size = UDim2.new(0, 18, 0, 18)
+tKnob.Position = UDim2.new(0, 3, 0.5, -9)
+tKnob.BackgroundColor3 = Color3.fromRGB(150, 150, 150)
+tKnob.BorderSizePixel = 0
+tKnob.ZIndex = 4
+tKnob.Parent = tSwitch
+
+local tkCorner = Instance.new("UICorner")
+tkCorner.CornerRadius = UDim.new(1, 0)
+tkCorner.Parent = tKnob
+
+-- 6. LOGIKA MACRO
+local active = false
+local autoFTask = nil
+local HOLD_TIME_MIN, HOLD_TIME_MAX = 0.035, 0.05
+local DELAY_TIME_MIN, DELAY_TIME_MAX = 0.12, 0.25
+
+local function randomRange(min, max)
+    return min + math.random() * (max - min)
+end
+
+local function setActive(state)
+    active = state
+    
+    local targetPos = state and UDim2.new(1, -21, 0.5, -9) or UDim2.new(0, 3, 0.5, -9)
+    local targetColor = state and PurpleLight or Color3.fromRGB(150, 150, 150)
+    local bgColor = state and Color3.fromRGB(80, 50, 120) or Color3.fromRGB(60, 60, 60)
+
+    TweenService:Create(tKnob, TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+        Position = targetPos,
+        BackgroundColor3 = targetColor
+    }):Play()
+
+    TweenService:Create(tSwitch, TweenInfo.new(0.2), {
+        BackgroundColor3 = bgColor
+    }):Play()
+
+    if state then
+        autoFTask = task.spawn(function()
+            while active do
+                local hold = randomRange(HOLD_TIME_MIN, HOLD_TIME_MAX)
+                local delay = randomRange(DELAY_TIME_MIN, DELAY_TIME_MAX)
+                pcall(function()
+                    VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.F, false, game)
+                end)
+                task.wait(hold)
+                pcall(function()
+                    VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.F, false, game)
+                end)
+                task.wait(delay)
+            end
+        end)
+    else
+        if autoFTask then task.cancel(autoFTask); autoFTask = nil end
+        pcall(function()
+            VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.F, false, game)
+        end)
+    end
+end
+
+tSwitch.MouseButton1Click:Connect(function()
+    setActive(not active)
+end)
+
+-- Drag Smooth
+local dragging, dragStart, startPos
+main.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = true
+        dragStart = input.Position
+        startPos = main.Position
+        input.Changed:Connect(function()
+            if input.UserInputState == Enum.UserInputState.End then dragging = false end
+        end)
+    end
+end)
+
+UIS.InputChanged:Connect(function(input)
+    if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+        local delta = input.Position - dragStart
+        main.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+    end
+end)
