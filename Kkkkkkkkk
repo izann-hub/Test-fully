@@ -1,0 +1,171 @@
+-- ============================================================
+-- XPISS STORE UI (Retro Classic Style - Murni Instance)
+-- Fitur: Macro Auto-F (tekan F terus-menerus)
+-- Takaran: tahan 0.035-0.05s, jeda acak 0.12-0.25s
+-- ============================================================
+
+local Players = game:GetService("Players")
+local UIS = game:GetService("UserInputService")
+local VirtualInputManager = game:GetService("VirtualInputManager")
+local player = Players.LocalPlayer
+
+-- TAKARAN WARNA
+local PurpleLight = Color3.fromRGB(190, 150, 255) -- Ungu Muda
+local PurpleDark = Color3.fromRGB(35, 20, 50)     -- Ungu Tua
+local PurplePanel = Color3.fromRGB(55, 35, 80)    -- Panel Header
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "XpissStore"
+gui.ResetOnSpawn = false
+gui.IgnoreGuiInset = true
+gui.DisplayOrder = 999
+gui.Parent = player:WaitForChild("PlayerGui")
+
+-- Root UI
+local main = Instance.new("Frame")
+main.Size = UDim2.new(0, 360, 0, 230)
+main.Position = UDim2.new(0.5, 0, 0.5, 0)
+main.AnchorPoint = Vector2.new(0.5, 0.5)
+main.BackgroundColor3 = PurpleDark
+main.BorderSizePixel = 0
+main.Active = true
+main.ClipsDescendants = true
+main.Parent = gui
+
+local stroke = Instance.new("UIStroke")
+stroke.Color = PurplePanel
+stroke.Thickness = 2
+stroke.Parent = main
+
+-- HEADER (Windows Style)
+local header = Instance.new("Frame")
+header.Size = UDim2.new(1, 0, 0, 30)
+header.BackgroundColor3 = PurplePanel
+header.BorderSizePixel = 0
+header.Parent = main
+
+local hTitle = Instance.new("TextLabel")
+hTitle.Size = UDim2.new(1, -40, 1, 0)
+hTitle.Position = UDim2.new(0, 10, 0, 0)
+hTitle.BackgroundTransparency = 1
+hTitle.Text = "Xpiss Store [v1.0]"
+hTitle.TextColor3 = PurpleLight
+hTitle.TextSize = 14
+hTitle.Font = Enum.Font.Code -- Font Retro
+hTitle.TextXAlignment = Enum.TextXAlignment.Left
+hTitle.Parent = header
+
+-- Tombol Close
+local close = Instance.new("TextButton")
+close.Size = UDim2.new(0, 30, 0, 20)
+close.Position = UDim2.new(1, -35, 0.5, -10)
+close.BackgroundColor3 = Color3.fromRGB(180, 50, 50)
+close.BorderSizePixel = 0
+close.Text = "X"
+close.TextColor3 = Color3.fromRGB(255, 255, 255)
+close.TextSize = 12
+close.Font = Enum.Font.Code
+close.AutoButtonColor = false
+close.Parent = header
+
+-- KONTEN
+local content = Instance.new("Frame")
+content.Size = UDim2.new(1, -20, 1, -50)
+content.Position = UDim2.new(0, 10, 0, 40)
+content.BackgroundTransparency = 1
+content.Parent = main
+
+-- Kotak Opsi 1
+local box = Instance.new("Frame")
+box.Size = UDim2.new(1, 0, 0, 50)
+box.BackgroundColor3 = PurpleDark
+box.BorderSizePixel = 1
+box.BorderColor3 = PurplePanel
+box.Parent = content
+
+local bLabel = Instance.new("TextLabel")
+bLabel.Size = UDim2.new(1, -10, 1, 0)
+bLabel.Position = UDim2.new(0, 10, 0, 0)
+bLabel.BackgroundTransparency = 1
+bLabel.Text = "[  ] Macro Auto-F (F)"
+bLabel.TextColor3 = Color3.fromRGB(200, 200, 200)
+bLabel.TextSize = 14
+bLabel.Font = Enum.Font.Code
+bLabel.TextXAlignment = Enum.TextXAlignment.Left
+bLabel.Parent = box
+
+local bButton = Instance.new("TextButton")
+bButton.Size = UDim2.new(1, 0, 1, 0)
+bButton.BackgroundTransparency = 1
+bButton.Text = ""
+bButton.Parent = box
+
+-- LOGIKA MACRO
+local active = false
+local autoFTask = nil
+local HOLD_TIME_MIN, HOLD_TIME_MAX = 0.035, 0.05
+local DELAY_TIME_MIN, DELAY_TIME_MAX = 0.12, 0.25
+
+local function randomRange(min, max)
+    return min + math.random() * (max - min)
+end
+
+local function setActive(state)
+    active = state
+    if state then
+        bLabel.Text = "[X] Macro Auto-F (F)"
+        bLabel.TextColor3 = PurpleLight
+        box.BorderColor3 = PurpleLight
+        autoFTask = task.spawn(function()
+            while active do
+                local hold = randomRange(HOLD_TIME_MIN, HOLD_TIME_MAX)
+                local delay = randomRange(DELAY_TIME_MIN, DELAY_TIME_MAX)
+                pcall(function()
+                    VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.F, false, game)
+                end)
+                task.wait(hold)
+                pcall(function()
+                    VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.F, false, game)
+                end)
+                task.wait(delay)
+            end
+        end)
+    else
+        bLabel.Text = "[  ] Macro Auto-F (F)"
+        bLabel.TextColor3 = Color3.fromRGB(200, 200, 200)
+        box.BorderColor3 = PurplePanel
+        if autoFTask then task.cancel(autoFTask); autoFTask = nil end
+        pcall(function()
+            VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.F, false, game)
+        end)
+    end
+end
+
+bButton.MouseButton1Click:Connect(function()
+    setActive(not active)
+end)
+
+close.MouseButton1Click:Connect(function()
+    if active then setActive(false) end
+    gui:Destroy()
+end)
+
+-- Drag Smooth
+local dragging, dragStart, startPos
+header.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = true
+        dragStart = input.Position
+        startPos = main.Position
+        input.Changed:Connect(function()
+            if input.UserInputState == Enum.UserInputState.End then dragging = false end
+        end)
+    end
+end)
+
+UIS.InputChanged:Connect(function(input)
+    if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+        local delta = input.Position - dragStart
+        main.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+    end
+end)
