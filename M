@@ -1,7 +1,7 @@
--- Xpiss Store - Liquid Glass Blur UI (Premium)
+-- Xpiss Store - Liquid Glass Blur (Shadow Trick)
 -- Fitur: Macro Auto-F (tekan F terus-menerus)
 -- Takaran: tahan 0.035-0.05s, jeda acak 0.12-0.25s
--- Blur: Fake Blur (Hanya di dalam UI)
+-- Blur: Pakai Shadow ImageLabel (Hanya di dalam UI)
 
 local Players = game:GetService("Players")
 local UIS = game:GetService("UserInputService")
@@ -16,59 +16,50 @@ gui.IgnoreGuiInset = true
 gui.DisplayOrder = 999
 gui.Parent = player:WaitForChild("PlayerGui")
 
--- Root UI (Ukuran tetap, memotong semua yang keluar)
+-- Root UI
 local main = Instance.new("Frame")
 main.Size = UDim2.new(0, 320, 0, 230)
 main.Position = UDim2.new(0.5, 0, 0.5, 0)
 main.AnchorPoint = Vector2.new(0.5, 0.5)
 main.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-main.BackgroundTransparency = 0.85 -- Transparansi kaca
+main.BackgroundTransparency = 0.85 -- Dasar kaca
 main.BorderSizePixel = 0
 main.Active = true
-main.ClipsDescendants = true -- MENGUNCI BLUR AGAR TIDAK KELUAR
+main.ClipsDescendants = true -- Penting: Mengunci shadow agar tidak bocor
 main.Parent = gui
 
 local corner = Instance.new("UICorner")
 corner.CornerRadius = UDim.new(0, 24)
 corner.Parent = main
 
--- FAKE BLUR LAYER (Grid kecil yang bergetar)
-local blurGrid = Instance.new("Frame")
-blurGrid.Size = UDim2.new(1, 0, 1, 0)
-blurGrid.BackgroundTransparency = 1
-blurGrid.ZIndex = 1
-blurGrid.Parent = main
+-- SHADOW BLUR TRICK (Menggunakan gambar shadow bawaan Roblox)
+local shadowBlur = Instance.new("ImageLabel")
+shadowBlur.Size = UDim2.new(1, 60, 1, 60) -- Sedikit lebih besar
+shadowBlur.Position = UDim2.new(0.5, 0, 0.5, 0)
+shadowBlur.AnchorPoint = Vector2.new(0.5, 0.5)
+shadowBlur.BackgroundTransparency = 1
+shadowBlur.Image = "rbxassetid://6014261993" -- Asset shadow halus
+shadowBlur.ImageColor3 = Color3.fromRGB(255, 255, 255) -- Putih agar seperti pantulan kaca
+shadowBlur.ImageTransparency = 0.6
+shadowBlur.ScaleType = Enum.ScaleType.Slice
+shadowBlur.SliceCenter = Rect.new(49, 49, 450, 450)
+shadowBlur.ZIndex = 1
+shadowBlur.Parent = main
 
--- Isi grid dengan kotak-kotak transparan
-for i = 0, 16 do
-    for j = 0, 12 do
-        local cell = Instance.new("Frame")
-        cell.Size = UDim2.new(0.06, 0, 0.08, 0)
-        cell.Position = UDim2.new(i * 0.06, 0, j * 0.08, 0)
-        cell.BackgroundColor3 = Color3.fromRGB(200, 200, 200)
-        cell.BackgroundTransparency = 0.9
-        cell.BorderSizePixel = 0
-        cell.ZIndex = 1
-        cell.Parent = blurGrid
-    end
-end
-
--- Animasi getar untuk memberi ilusi blur
-task.spawn(function()
-    while gui.Parent do
-        for _, cell in ipairs(blurGrid:GetChildren()) do
-            if cell:IsA("Frame") then
-                cell.Position = UDim2.new(
-                    cell.Position.X.Scale + (math.random(-2, 2) / 1000),
-                    cell.Position.X.Offset,
-                    cell.Position.Y.Scale + (math.random(-2, 2) / 1000),
-                    cell.Position.Y.Offset
-                )
-            end
-        end
-        task.wait(0.05)
-    end
-end)
+-- Gradasi (Memberi efek liquid/kaca)
+local grad = Instance.new("UIGradient")
+grad.Color = ColorSequence.new({
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(200, 220, 255)),
+    ColorSequenceKeypoint.new(0.5, Color3.fromRGB(255, 255, 255)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(180, 190, 255)),
+})
+grad.Transparency = NumberSequence.new({
+    NumberSequenceKeypoint.new(0, 0.7),
+    NumberSequenceKeypoint.new(0.5, 0.95),
+    NumberSequenceKeypoint.new(1, 0.8),
+})
+grad.Rotation = 135
+grad.Parent = main
 
 -- Garis tepi kaca
 local stroke = Instance.new("UIStroke")
@@ -76,21 +67,6 @@ stroke.Color = Color3.fromRGB(255, 255, 255)
 stroke.Transparency = 0.3
 stroke.Thickness = 1.5
 stroke.Parent = main
-
--- Gradasi (seperti gambar referensi)
-local grad = Instance.new("UIGradient")
-grad.Color = ColorSequence.new({
-    ColorSequenceKeypoint.new(0, Color3.fromRGB(50, 60, 80)),
-    ColorSequenceKeypoint.new(0.5, Color3.fromRGB(180, 180, 200)),
-    ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 255, 255)),
-})
-grad.Transparency = NumberSequence.new({
-    NumberSequenceKeypoint.new(0, 0.5),
-    NumberSequenceKeypoint.new(0.5, 0.7),
-    NumberSequenceKeypoint.new(1, 0.9),
-})
-grad.Rotation = 90
-grad.Parent = main
 
 -- Title
 local title = Instance.new("TextLabel")
@@ -102,7 +78,7 @@ title.TextColor3 = Color3.fromRGB(255, 255, 255)
 title.TextSize = 22
 title.Font = Enum.Font.GothamBold
 title.TextXAlignment = Enum.TextXAlignment.Left
-title.ZIndex = 3 -- Di atas fake blur
+title.ZIndex = 3
 title.Parent = main
 
 local sub = Instance.new("TextLabel")
@@ -126,7 +102,7 @@ macro.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 macro.BackgroundTransparency = 0.85 
 macro.BorderSizePixel = 0
 macro.Text = "Macro Auto-F: OFF"
-macro.TextColor3 = Color3.fromRGB(30, 30, 30)
+macro.TextColor3 = Color3.fromRGB(20, 20, 20)
 macro.TextSize = 16
 macro.Font = Enum.Font.GothamSemibold
 macro.AutoButtonColor = false
@@ -204,7 +180,7 @@ close.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 close.BackgroundTransparency = 0.85
 close.BorderSizePixel = 0
 close.Text = "tutup"
-close.TextColor3 = Color3.fromRGB(30, 30, 30)
+close.TextColor3 = Color3.fromRGB(20, 20, 20)
 close.TextSize = 13
 close.Font = Enum.Font.GothamSemibold
 close.AutoButtonColor = false
