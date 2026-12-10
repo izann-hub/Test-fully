@@ -1,24 +1,26 @@
 -- ============================================================
--- XPISS STORE UI (Splix Drawing Lib - Ungu Muda & Ungu Tua)
+-- XPISS STORE UI (Discord UI Lib - Ungu Muda & Ungu Tua)
 -- Fitur: Macro Auto-F (tekan F terus-menerus)
 -- Takaran: tahan 0.035-0.05s, jeda acak 0.12-0.25s
 -- ============================================================
 
-local Splix = loadstring(game:HttpGet("https://raw.githubusercontent.com/ro0ti/Roblox-Scripting-UI/main/Splix%20Lib/Main.lua"))()
+local DiscordUI = loadstring(game:HttpGet("https://raw.githubusercontent.com/ro0ti/Roblox-Scripting-UI/main/Discord%20UI%20Lib/Main.lua"))()
 
 -- TAKARAN WARNA
 local PurpleLight = Color3.fromRGB(200, 160, 255) -- Ungu Muda
 local PurpleDark = Color3.fromRGB(45, 25, 65)     -- Ungu Tua
 
--- Buat Window Splix
-local Window = Splix:CreateWindow({
+-- Buat Window
+local Window = DiscordUI:CreateWindow({
     Title = "Xpiss Store",
     SubTitle = "Premium Macro",
+    Theme = "Dark",
     Accent = PurpleLight,
-    Background = PurpleDark
+    Background = PurpleDark,
+    TextColor = PurpleLight
 })
 
-local Tab = Window:AddTab("Macro")
+local Tab = Window:AddTab("Macro", "settings")
 
 -- Logika Macro Auto-F
 local VirtualInputManager = game:GetService("VirtualInputManager")
