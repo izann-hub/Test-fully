@@ -1,0 +1,268 @@
+-- ============================================================
+-- XPISS STORE UI (Liquid Glass - Sesuai Modul Kau)
+-- Fitur: Macro Auto-F (tekan F terus-menerus)
+-- Takaran: tahan 0.035-0.05s, jeda acak 0.12-0.25s
+-- ============================================================
+
+local Players = game:GetService("Players")
+local UIS = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+local VirtualInputManager = game:GetService("VirtualInputManager")
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+-- TAKARAN WARNA
+local PurpleLight = Color3.fromRGB(200, 160, 255)
+local PurpleDark = Color3.fromRGB(35, 20, 50)
+
+-- ============================================================
+-- 1. MODUL LIQUID GLASS (Diintegrasikan)
+-- ============================================================
+local LiquidGlass = {}
+LiquidGlass.__index = LiquidGlass
+
+local DEFAULT_CONFIG = {
+	Size = UDim2.fromOffset(320, 190),
+	Position = UDim2.fromScale(0.5, 0.5),
+	AnchorPoint = Vector2.new(0.5, 0.5),
+	CornerRadius = UDim.new(0, 24),
+	BaseColor = PurpleDark,
+	BaseTransparency = 0.35,
+	StrokeColor = PurpleLight,
+	StrokeTransparency = 0.55,
+	ShimmerSpeed = 4,
+	FrameRate = 30,
+}
+
+function LiquidGlass.new(parent, config)
+	config = config or {}
+	for key, value in DEFAULT_CONFIG do
+		if config[key] == nil then
+			config[key] = value
+		end
+	end
+
+	local self = setmetatable({}, LiquidGlass)
+	self.Config = config
+	self._alive = true
+
+	local frame = Instance.new("Frame")
+	frame.Name = "LiquidGlassPanel"
+	frame.Size = config.Size
+	frame.Position = config.Position
+	frame.AnchorPoint = config.AnchorPoint
+	frame.BackgroundColor3 = config.BaseColor
+	frame.BackgroundTransparency = config.BaseTransparency
+	frame.BorderSizePixel = 0
+	frame.Active = true
+	frame.ClipsDescendants = true
+	frame.Parent = parent
+
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = config.CornerRadius
+	corner.Parent = frame
+
+	local stroke = Instance.new("UIStroke")
+	stroke.Color = config.StrokeColor
+	stroke.Transparency = config.StrokeTransparency
+	stroke.Thickness = 1.5
+	stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	stroke.Parent = frame
+
+	local shimmer = Instance.new("Frame")
+	shimmer.Name = "Shimmer"
+	shimmer.Size = UDim2.fromScale(1, 1)
+	shimmer.BackgroundColor3 = Color3.new(1, 1, 1)
+	shimmer.BackgroundTransparency = 1
+	shimmer.BorderSizePixel = 0
+	shimmer.ClipsDescendants = true
+	shimmer.Parent = frame
+
+	local shimmerCorner = corner:Clone()
+	shimmerCorner.Parent = shimmer
+
+	local gradient = Instance.new("UIGradient")
+	gradient.Color = ColorSequence.new({
+		ColorSequenceKeypoint.new(0.00, PurpleLight),
+		ColorSequenceKeypoint.new(0.50, Color3.fromRGB(120, 120, 120)),
+		ColorSequenceKeypoint.new(1.00, PurpleLight),
+	})
+	gradient.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0.00, 0.85),
+		NumberSequenceKeypoint.new(0.50, 0.55),
+		NumberSequenceKeypoint.new(1.00, 0.85),
+	})
+	gradient.Parent = shimmer
+
+	self.Frame = frame
+	self.Stroke = stroke
+	self.Gradient = gradient
+
+	self:_startLiquidAnimation()
+	return self
+end
+
+function LiquidGlass:_startLiquidAnimation()
+	local gradient = self.Gradient
+	local stroke = self.Stroke
+	local speed = self.Config.ShimmerSpeed
+	local dt = 1 / self.Config.FrameRate
+
+	task.spawn(function()
+		while self._alive and gradient.Parent do
+			local t = os.clock() * speed
+			gradient.Rotation = t % 360
+			gradient.Offset = Vector2.new(math.sin(t * 0.3) * 0.15, math.cos(t * 0.2) * 0.10)
+			stroke.Transparency = self.Config.StrokeTransparency + math.sin(t * 0.5) * 0.15
+			task.wait(dt)
+		end
+	end)
+end
+
+function LiquidGlass:Pulse()
+	local tween = TweenService:Create(
+		self.Frame,
+		TweenInfo.new(0.6, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, 0, true),
+		{ BackgroundTransparency = math.max(self.Config.BaseTransparency - 0.15, 0) }
+	)
+	tween:Play()
+end
+
+-- ============================================================
+-- 2. MEMBUAT UI MENGGUNAKAN LIQUID GLASS
+-- ============================================================
+local gui = Instance.new("ScreenGui")
+gui.Name = "XpissStore"
+gui.ResetOnSpawn = false
+gui.IgnoreGuiInset = true
+gui.DisplayOrder = 999
+gui.Parent = playerGui
+
+-- Gunakan modul untuk panel utama
+local panel = LiquidGlass.new(gui, {
+	Size = UDim2.fromOffset(340, 220),
+	Position = UDim2.fromScale(0.5, 0.5),
+	AnchorPoint = Vector2.new(0.5, 0.5),
+	BaseColor = PurpleDark,
+	BaseTransparency = 0.4,
+	StrokeColor = PurpleLight,
+})
+
+local main = panel.Frame
+
+-- Title
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, -40, 0, 30)
+title.Position = UDim2.new(0, 20, 0, 20)
+title.BackgroundTransparency = 1
+title.Text = "Xpiss Store"
+title.TextColor3 = PurpleLight
+title.TextSize = 22
+title.Font = Enum.Font.GothamBold
+title.TextXAlignment = Enum.TextXAlignment.Left
+title.Parent = main
+
+-- Subtitle
+local sub = Instance.new("TextLabel")
+sub.Size = UDim2.new(1, -40, 0, 16)
+sub.Position = UDim2.new(0, 20, 0, 50)
+sub.BackgroundTransparency = 1
+sub.Text = "Liquid Glass"
+sub.TextColor3 = PurpleLight
+sub.TextTransparency = 0.4
+sub.TextSize = 12
+sub.Font = Enum.Font.Gotham
+sub.TextXAlignment = Enum.TextXAlignment.Left
+sub.Parent = main
+
+-- Toggle Button (Macro Auto-F)
+local macro = Instance.new("TextButton")
+macro.Size = UDim2.new(1, -40, 0, 50)
+macro.Position = UDim2.new(0, 20, 0, 85)
+macro.BackgroundColor3 = PurpleDark
+macro.BackgroundTransparency = 0.5
+macro.BorderSizePixel = 0
+macro.Text = "Macro Auto-F: OFF"
+macro.TextColor3 = PurpleLight
+macro.TextSize = 15
+macro.Font = Enum.Font.GothamSemibold
+macro.AutoButtonColor = false
+macro.Parent = main
+
+local mc = Instance.new("UICorner")
+mc.CornerRadius = UDim.new(0, 10)
+mc.Parent = macro
+
+local ms = Instance.new("UIStroke")
+ms.Color = PurpleLight
+ms.Transparency = 0.6
+ms.Thickness = 1
+ms.Parent = macro
+
+-- ============================================================
+-- 3. LOGIKA MACRO
+-- ============================================================
+local active = false
+local autoFTask = nil
+local HOLD_TIME_MIN, HOLD_TIME_MAX = 0.035, 0.05
+local DELAY_TIME_MIN, DELAY_TIME_MAX = 0.12, 0.25
+
+local function randomRange(min, max)
+    return min + math.random() * (max - min)
+end
+
+local function setActive(state)
+    active = state
+    macro.Text = state and "Macro Auto-F: ON" or "Macro Auto-F: OFF"
+    TweenService:Create(macro, TweenInfo.new(0.2), {
+        BackgroundTransparency = state and 0.3 or 0.5,
+        TextColor3 = state and PurpleDark or PurpleLight
+    }):Play()
+
+    if state then
+        autoFTask = task.spawn(function()
+            while active do
+                local hold = randomRange(HOLD_TIME_MIN, HOLD_TIME_MAX)
+                local delay = randomRange(DELAY_TIME_MIN, DELAY_TIME_MAX)
+                pcall(function()
+                    VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.F, false, game)
+                end)
+                task.wait(hold)
+                pcall(function()
+                    VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.F, false, game)
+                end)
+                task.wait(delay)
+            end
+        end)
+    else
+        if autoFTask then task.cancel(autoFTask); autoFTask = nil end
+        pcall(function()
+            VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.F, false, game)
+        end)
+    end
+end
+
+macro.MouseButton1Click:Connect(function()
+    setActive(not active)
+    panel:Pulse() -- Trigger efek "mencair" saat diklik
+end)
+
+-- Drag Smooth
+local dragging, dragStart, startPos
+main.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = true
+        dragStart = input.Position
+        startPos = main.Position
+        input.Changed:Connect(function()
+            if input.UserInputState == Enum.UserInputState.End then dragging = false end
+        end)
+    end
+end)
+
+UIS.InputChanged:Connect(function(input)
+    if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+        local delta = input.Position - dragStart
+        main.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+    end
+end)
