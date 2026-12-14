@@ -1,5 +1,5 @@
 -- ============================================================
--- XPISS STORE - FULLY MS V1
+-- XPISS STORE - FULLY MS V1 (REVISED)
 -- ============================================================
 
 -- ============================================================
@@ -362,16 +362,16 @@ end
 -- ============================================================
 -- [9] CACHE SYSTEM
 -- ============================================================
-local objectCache     = {}
+local objectCache       = {}
 local transparencyCache = {}
-local allObjects      = {}
-local cacheValid      = false
-local objectCount     = 0
+local allObjects        = {}
+local cacheValid        = false
+local objectCount       = 0
 
 local function UpdateObjectCache()
-    allObjects    = GetCleanedObjects()
-    cacheValid    = true
-    objectCount   = #allObjects
+    allObjects  = GetCleanedObjects()
+    cacheValid  = true
+    objectCount = #allObjects
 
     for _, obj in pairs(allObjects) do
         if not transparencyCache[obj] then
@@ -401,15 +401,15 @@ local function UpdateXRay()
     if not cacheValid then UpdateObjectCache(); return end
     if not Camera then return end
 
-    local cameraPos  = Camera.CFrame.Position
-    local maxDist    = CONFIG.MaxDistance
+    local cameraPos   = Camera.CFrame.Position
+    local maxDist     = CONFIG.MaxDistance
     local targetTrans = CONFIG.Transparency
 
     for _, obj in pairs(allObjects) do
         if not obj or not obj.Parent then
             transparencyCache[obj] = nil
         else
-            local dist         = (obj.Position - cameraPos).Magnitude
+            local dist          = (obj.Position - cameraPos).Magnitude
             local originalTrans = transparencyCache[obj] or 0
             local newTrans      = originalTrans
 
@@ -690,13 +690,13 @@ local function tpToPos(cx, cy, cz)
     local UG_SPEED      = 7
 
     local ground = Instance.new("Part")
-    ground.Name       = "GroundTemp"
-    ground.Size       = Vector3.new(99999, 1, 99999)
-    ground.CFrame     = CFrame.new(cx, UNDERGROUND_Y - 4, cz)
-    ground.Anchored   = true
-    ground.CanCollide = true
+    ground.Name         = "GroundTemp"
+    ground.Size         = Vector3.new(99999, 1, 99999)
+    ground.CFrame       = CFrame.new(cx, UNDERGROUND_Y - 4, cz)
+    ground.Anchored     = true
+    ground.CanCollide   = true
     ground.Transparency = 1
-    ground.Parent     = workspace
+    ground.Parent       = workspace
 
     local curHrp = Player.Character and Player.Character:FindFirstChild("HumanoidRootPart")
     if curHrp and not tpCancelled then
@@ -902,9 +902,9 @@ local function GetIngredientCount()
     return water, sugar, gelatin
 end
 
-local function BuyWater()    pcall(function() RemoteEvent:FireServer(buffer.fromstring("\024\019\003")) end) end
-local function BuySugar()    pcall(function() RemoteEvent:FireServer(buffer.fromstring("\024\019\002")) end) end
-local function BuyGelatin()  pcall(function() RemoteEvent:FireServer(buffer.fromstring("\024\019\001")) end) end
+local function BuyWater()   pcall(function() RemoteEvent:FireServer(buffer.fromstring("\024\019\003")) end) end
+local function BuySugar()   pcall(function() RemoteEvent:FireServer(buffer.fromstring("\024\019\002")) end) end
+local function BuyGelatin() pcall(function() RemoteEvent:FireServer(buffer.fromstring("\024\019\001")) end) end
 
 local function BuyAll(amount)
     amount = amount or FarmSettings.Amount
@@ -1018,16 +1018,16 @@ local function QuickTeleportToPot(Pot)
     end
 
     local bp = Instance.new("BodyPosition")
-    bp.Name       = "FlyLock"
-    bp.Parent     = hrp
-    bp.MaxForce   = Vector3.new(4000, 4000, 4000)
-    bp.P          = 2000
-    bp.D          = 100
-    bp.Position   = cookPos.Position
+    bp.Name     = "FlyLock"
+    bp.Parent   = hrp
+    bp.MaxForce = Vector3.new(4000, 4000, 4000)
+    bp.P        = 2000
+    bp.D        = 100
+    bp.Position = cookPos.Position
 
     local bg = Instance.new("BodyGyro")
-    bg.Name     = "FlyLock"
-    bg.Parent   = hrp
+    bg.Name      = "FlyLock"
+    bg.Parent    = hrp
     bg.MaxTorque = Vector3.new(4000, 4000, 4000)
     bg.P        = 2000
     bg.D        = 100
@@ -1298,8 +1298,8 @@ end
 -- ============================================================
 -- [25] FULL CYCLE
 -- ============================================================
-local CurrentCycle  = 0
-local isFirstCycle  = true
+local CurrentCycle = 0
+local isFirstCycle = true
 
 local function FullCycle()
     FarmState.BatchProgress = "0/" .. FarmSettings.Amount
@@ -1329,8 +1329,8 @@ local function FullCycle()
     SellMarshmallow()
     task.wait(0.5)
 
-    CurrentCycle       = CurrentCycle + 1
-    FarmState.Cycles   = CurrentCycle
+    CurrentCycle     = CurrentCycle + 1
+    FarmState.Cycles = CurrentCycle
     UpdateCashTracker()
     return true
 end
@@ -1366,7 +1366,7 @@ local function StartFullyFarm()
             FullCycle()
             task.wait(1)
         end
-        FarmRunning   = false
+        FarmRunning      = false
         FarmState.Status = "Stopped"
         FarmState.Step   = "Idle"
         StopRGBName()
@@ -1374,8 +1374,8 @@ local function StartFullyFarm()
 end
 
 local function StopFullyFarm()
-    StopRequest  = true
-    FarmRunning  = false
+    StopRequest      = true
+    FarmRunning      = false
     FarmState.Status = "Stopped"
     FarmState.Step   = "Idle"
     StopRGBName()
@@ -1413,7 +1413,7 @@ end)
 local UI_LIB_URL = "https://gist.githubusercontent.com/izann-hub/5c7f6abc23472af0a292ac81f71843a4/raw/a37f4e4a065a1c35040ea77d3c38308037b1ce1e/Uipiss.lua"
 local UI_TITLE   = "XPISS STORE"
 
-local pack = table.pack
+local pack  = table.pack
 local UiLog = {}
 
 local function uiLog(msg)
@@ -1427,7 +1427,7 @@ local function listMethods(obj)
         if type(t) ~= "table" then return end
         for k, v in pairs(t) do
             if type(k) == "string" and type(v) == "function" and not seen[k] then
-                seen[k]  = true
+                seen[k]           = true
                 names[#names + 1] = k
             end
         end
@@ -1702,31 +1702,40 @@ local function SetupFarmUi()
 end
 
 -- ============================================================
--- [29] UI POLISH
+-- [29] UI POLISH (REVISI - LEBIH PINTAR)
 -- ============================================================
-local function ApplyUiPolish(gui, labels)
-    local sections = {}
-    for _, label in ipairs(labels) do
-        if label.Text == "Label" then
-            label.Text    = ""
-            label.Visible = false
-        elseif label.Text == "Section" then
-            sections[#sections + 1] = label
+local function ApplyUiPolish(gui)
+    local labels = {}
+    for _, d in ipairs(gui:GetDescendants()) do
+        if d:IsA("TextLabel") then
+            labels[#labels + 1] = d
         end
     end
 
+    for _, lbl in ipairs(labels) do
+        if lbl.Text == "Label" then
+            lbl.Text    = ""
+            lbl.Visible = false
+        end
+    end
+
+    local sections = {}
+    for _, lbl in ipairs(labels) do
+        if lbl.Text == "Section" then
+            sections[#sections + 1] = lbl
+        end
+    end
     table.sort(sections, function(a, b)
         local ay, by = a.AbsolutePosition.Y, b.AbsolutePosition.Y
-        if math.abs(ay - by) > 4 then return ay < by end
+        if math.abs(ay - by) > 8 then return ay < by end
         return a.AbsolutePosition.X < b.AbsolutePosition.X
     end)
 
-    local first, second = sections[1], sections[2]
-    if first then first.Text = "Farm" end
-    if second then second.Text = "Status" end
-    if not (first and second) then return end
+    if #sections >= 1 then sections[1].Text = "Farm" end
+    if #sections >= 2 then sections[2].Text = "Status" end
+    if #sections < 2 then return end
 
-    local function commonAncestor(a, b)
+    local function getCommonAncestor(a, b)
         local cur = a.Parent
         while cur do
             if b:IsDescendantOf(cur) then return cur end
@@ -1735,29 +1744,39 @@ local function ApplyUiPolish(gui, labels)
         return nil
     end
 
-    local function childContaining(container, node)
+    local function getDirectChildOf(container, node)
         local cur = node
-        while cur and cur.Parent ~= container do cur = cur.Parent end
+        while cur and cur.Parent ~= container do
+            cur = cur.Parent
+        end
         return cur
     end
 
-    local container = commonAncestor(first, second)
+    local container = getCommonAncestor(sections[1], sections[2])
     if not container then return end
 
     local layout = container:FindFirstChildOfClass("UIListLayout")
-    if not layout or layout.FillDirection ~= Enum.FillDirection.Vertical then return end
+    if not layout then
+        local p = container.Parent
+        while p do
+            local l = p:FindFirstChildOfClass("UIListLayout")
+            if l then layout = l; break end
+            p = p.Parent
+        end
+    end
+    if layout and layout.FillDirection == Enum.FillDirection.Vertical then
+        layout.FillDirection     = Enum.FillDirection.Horizontal
+        layout.VerticalAlignment = Enum.VerticalAlignment.Top
+        layout.Padding           = UDim.new(0, 8)
+    end
 
-    local leftFrame  = childContaining(container, first)
-    local rightFrame = childContaining(container, second)
-    if not (leftFrame and rightFrame) or leftFrame == rightFrame then return end
-
-    layout.FillDirection     = Enum.FillDirection.Horizontal
-    layout.VerticalAlignment = Enum.VerticalAlignment.Top
-    layout.Padding           = UDim.new(0, 8)
-
-    for _, frame in ipairs({ leftFrame, rightFrame }) do
-        local y = frame.Size.Y
-        frame.Size = UDim2.new(0.5, -8, y.Scale, y.Offset)
+    local frameA = getDirectChildOf(container, sections[1])
+    local frameB = getDirectChildOf(container, sections[2])
+    if frameA and frameB and frameA ~= frameB then
+        for _, f in ipairs({ frameA, frameB }) do
+            local y = f.Size.Y
+            f.Size = UDim2.new(0.5, -8, y.Scale, y.Offset)
+        end
     end
 end
 
@@ -1772,31 +1791,39 @@ local function PolishUiOnce()
         if okKids then
             for _, gui in ipairs(kids) do
                 if gui:IsA("ScreenGui") then
-                    local ours, labels = false, {}
+                    local ours = false
                     for _, d in ipairs(gui:GetDescendants()) do
-                        if d:IsA("TextLabel") then
-                            if d.Text == UI_TITLE then ours = true end
-                            labels[#labels + 1] = d
+                        if d:IsA("TextLabel") and d.Text == UI_TITLE then
+                            ours = true
+                            break
                         end
                     end
                     if ours then
-                        ApplyUiPolish(gui, labels)
-                        return
+                        ApplyUiPolish(gui)
+                        return true
                     end
                 end
             end
         end
     end
+    return false
 end
 
 local function PolishUiLoop()
-    for _, delay in ipairs({ 1.5, 3, 6 }) do
-        task.wait(delay)
-        local ok, err = pcall(PolishUiOnce)
-        if not ok then uiLog("UI polish error: " .. tostring(err)) end
-    end
+    task.spawn(function()
+        local attempts = 0
+        while attempts < 15 do
+            task.wait(1)
+            local ok, err = pcall(PolishUiOnce)
+            if not ok then uiLog("UI polish error: " .. tostring(err)) end
+            attempts = attempts + 1
+        end
+    end)
 end
 
+-- ============================================================
+-- [30] INIT UI
+-- ============================================================
 local okSetup, windowOk, toggleOk = pcall(SetupFarmUi)
 if okSetup and windowOk then task.spawn(PolishUiLoop) end
 if not okSetup then uiLog("UI setup error: " .. tostring(windowOk)) end
