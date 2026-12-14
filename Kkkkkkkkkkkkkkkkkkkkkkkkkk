@@ -1569,32 +1569,49 @@ local function SetupFarmUi()
     uiLog("window created with: " .. tostring(winName))
     uiLog("window methods: " .. table.concat(listMethods(win), ", "))
 
-    local containers = {}
+    local base = {}
     local okTab, tab, tabName = tryCall(win,
         candidates(win, {"tab", "page"}, {"CreateTab", "AddTab", "MakeTab", "NewTab", "Tab"}),
         { pack({Name = "Farm", Title = "Farm"}), pack("Farm"), pack("Farm", "home") })
     if okTab and tab ~= nil then
         uiLog("tab created with: " .. tostring(tabName))
         uiLog("tab methods: " .. table.concat(listMethods(tab), ", "))
-        containers[#containers + 1] = tab
+        base[#base + 1] = tab
     else
         uiLog("tab method not recognised, adding widgets to the window")
     end
-    containers[#containers + 1] = win
-    containers[#containers + 1] = lib
+    base[#base + 1] = win
+    base[#base + 1] = lib
 
-    local sections = {}
-    local function getSection(container)
-        if sections[container] == nil then
-            local ok, section = tryCall(container,
-                candidates(container, {"section"}, {"CreateSection", "AddSection", "NewSection", "Section"}),
-                { pack({Name = "Farm", Title = "Farm"}), pack("Farm") })
-            sections[container] = (ok and section ~= nil) and section or false
+    -- Left column: farm controls. Right column: indicators.
+    -- UNKNOWN: whether Uipiss sections accept a side/column option; if it does not,
+    -- both sections simply stack in the same column.
+    local function makeSection(name, side)
+        local ok, section, secName = tryCall(base[1],
+            candidates(base[1], {"section"}, {"CreateSection", "AddSection", "NewSection", "Section"}),
+            { pack({Name = name, Title = name, Side = side, Position = side, Column = (side == "Right") and 2 or 1}),
+              pack(name, side),
+              pack(name) })
+        if ok and section ~= nil then
+            uiLog(side .. " section '" .. name .. "' created with: " .. tostring(secName))
+            return section
         end
-        return sections[container]
+        uiLog(side .. " section '" .. name .. "' not created, using the tab directly")
+        return nil
     end
 
-    local function placeWidget(label, keywords, fixed, argSets)
+    local leftSection = makeSection("Farm", "Left")
+    local rightSection = makeSection("Status", "Right")
+    if leftSection then uiLog("section methods: " .. table.concat(listMethods(leftSection), ", ")) end
+
+    local function containersFor(preferred)
+        local list = {}
+        if preferred then list[1] = preferred end
+        for _, c in ipairs(base) do list[#list + 1] = c end
+        return list
+    end
+
+    local function placeWidget(label, containers, keywords, fixed, argSets)
         for _, container in ipairs(containers) do
             local ok, res, name = tryCall(container, candidates(container, keywords, fixed), argSets)
             if ok then
@@ -1602,21 +1619,11 @@ local function SetupFarmUi()
                 return true, res
             end
         end
-        for _, container in ipairs(containers) do
-            local section = getSection(container)
-            if section then
-                local ok, res, name = tryCall(section, candidates(section, keywords, fixed), argSets)
-                if ok then
-                    uiLog(label .. " created in a section with: " .. tostring(name))
-                    return true, res
-                end
-            end
-        end
         uiLog(label .. " method not recognised")
         return false
     end
 
-    local okToggle = placeWidget("toggle", {"toggle", "switch"},
+    local okToggle = placeWidget("toggle", containersFor(leftSection), {"toggle", "switch"},
         {"CreateToggle", "AddToggle", "NewToggle", "Toggle"}, {
             pack({Name = "Autofarming", Title = "Autofarming", Text = "Autofarming", Default = false,
                   Value = false, CurrentValue = false, Callback = OnFarmToggle}),
@@ -1624,7 +1631,7 @@ local function SetupFarmUi()
             pack("Autofarming", OnFarmToggle),
         })
 
-    placeWidget("slider", {"slider"},
+    placeWidget("slider", containersFor(leftSection), {"slider"},
         {"CreateSlider", "AddSlider", "NewSlider", "Slider"}, {
             pack({Name = "Buy Amount", Title = "Buy Amount", Text = "Buy Amount", Min = 1, Max = 50,
                   Range = {1, 50}, Default = FarmSettings.Amount, Value = FarmSettings.Amount,
@@ -1633,19 +1640,33 @@ local function SetupFarmUi()
             pack("Buy Amount", {Min = 1, Max = 50, Default = FarmSettings.Amount}, OnAmountChanged),
         })
 
-    local okLabel, label = placeWidget("status label", {"label", "paragraph", "status", "info", "text"},
-        {"CreateLabel", "AddLabel", "NewLabel", "Label", "CreateParagraph", "AddParagraph"}, {
-            pack({Name = "Status", Title = "Status", Text = "Status: Idle", Content = "Status: Idle"}),
-            pack("Status: Idle"),
+    local labelKeywords = {"label", "paragraph", "status", "info", "text"}
+    local labelFixed = {"CreateLabel", "AddLabel", "NewLabel", "Label", "CreateParagraph", "AddParagraph"}
+    local function makeLabel(kind, initial)
+        return placeWidget(kind, containersFor(rightSection), labelKeywords, labelFixed, {
+            pack({Name = initial, Title = initial, Text = initial, Content = initial}),
+            pack(initial),
         })
-    if okLabel and label ~= nil then
+    end
+
+    local okState, stateLabel = makeLabel("state label", "Status: Stopped")
+    local okStats, statsLabel = makeLabel("stats label", "Made: 0 | Sold: 0")
+
+    local function setLabel(label, text)
+        local updated = tryCall(label, {"Set", "SetText", "SetValue", "SetContent", "Update"}, { pack(text) })
+        if not updated then pcall(function() label.Text = text end) end
+    end
+
+    if (okState and stateLabel ~= nil) or (okStats and statsLabel ~= nil) then
         task.spawn(function()
             while true do
-                local text = "Made: " .. (FarmState.MarshmallowsMade or 0)
-                    .. " | Sold: " .. (FarmState.Sold or 0)
-                    .. " | " .. (FarmRunning and (FarmState.Step or "Running") or "Stopped")
-                local updated = tryCall(label, {"Set", "SetText", "SetValue", "SetContent", "Update"}, { pack(text) })
-                if not updated then pcall(function() label.Text = text end) end
+                if okState and stateLabel ~= nil then
+                    setLabel(stateLabel, FarmRunning and ("Running: " .. tostring(FarmState.Step or "")) or "Status: Stopped")
+                end
+                if okStats and statsLabel ~= nil then
+                    setLabel(statsLabel, "Made: " .. (FarmState.MarshmallowsMade or 0)
+                        .. " | Sold: " .. (FarmState.Sold or 0))
+                end
                 task.wait(0.5)
             end
         end)
