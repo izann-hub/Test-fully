@@ -219,8 +219,6 @@ local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local CoreGui = game:GetService("CoreGui")
 local TweenService = game:GetService("TweenService")
-local LogService = game:GetService("LogService")
-local TeleportService = game:GetService("TeleportService")
 
 local LocalPlayer = Players.LocalPlayer
 local Player = LocalPlayer
@@ -229,7 +227,11 @@ local PlayerGui = Player:WaitForChild("PlayerGui")
 -- ============================================================
 -- REMOTE EVENT
 -- ============================================================
-local RemoteEvent = ReplicatedStorage:WaitForChild("RemoteEvents"):WaitForChild("ReliableRemoteEvent")
+local RemoteEventsFolder = ReplicatedStorage:WaitForChild("RemoteEvents", 15)
+local RemoteEvent = RemoteEventsFolder and RemoteEventsFolder:WaitForChild("ReliableRemoteEvent", 15)
+if not RemoteEvent then
+    warn("[XPISS STORE] ReliableRemoteEvent not found - buying ingredients will not work in this place")
+end
 local RESPAWN_WARP = Vector3.new(999999, 9999999, 999999)
 
 -- ============================================================
@@ -1391,102 +1393,9 @@ _G.StartFullyFarm = StartFullyFarm
 _G.StopFullyFarm = StopFullyFarm
 
 -- ============================================================
--- AUTO REJOIN SYSTEM
+-- READY
 -- ============================================================
-local AutoRejoinConfig = {
-    Enabled = true,
-    ScriptUrl = "https://pastefy.app/82E6hkS0/raw",
-    GameId = 10179538382,
-}
-
-local IsDeathTeleport = false
-
-local function MarkDeathTeleport()
-    IsDeathTeleport = true
-end
-
-_G.MarkDeathTeleport = MarkDeathTeleport
-
-local function DoRejoin()
-    if not AutoRejoinConfig.Enabled then return end
-    if IsDeathTeleport then
-        IsDeathTeleport = false
-        return
-    end
-
-    print("🔄 [REJOIN] Rejoining...")
-    FarmState.Step = "Rejoining"
-    FarmRunning = false
-
-    getgenv().FULLY_MS_AFTER_REJOIN = true
-
-    queue_on_teleport([[
-        queue_on_teleport("task.wait(30)\ngetgenv().FULLY_MS_AFTER_REJOIN = true\ngetgenv().FULLY_MS_V1 = nil\nloadstring(game:HttpGet(']] .. AutoRejoinConfig.ScriptUrl .. [['))()")
-    ]])
-
-    TeleportService:Teleport(AutoRejoinConfig.GameId)
-end
-
--- DETECT KICK
-task.spawn(function()
-    local conn
-    conn = LogService.MessageOut:Connect(function(msg, mtype)
-        if mtype == Enum.MessageType.MessageError then
-            if msg:find("Kicked") or msg:find("Disconnected") or msg:find("Idle") or
-               msg:find("Removed") or msg:find("Connection lost") or msg:find("Ban") then
-                if conn then conn:Disconnect() end
-                task.spawn(DoRejoin)
-            end
-        end
-    end)
-end)
-
--- DETECT NATURAL DEATH
-local function SetupDeathDetection()
-    local function OnCharacterAdded(char)
-        local hum = char:WaitForChild("Humanoid", 5)
-        if not hum then return end
-        hum.Died:Connect(function()
-            if IsDeathTeleport then
-                IsDeathTeleport = false
-                return
-            end
-            print("💀 [REJOIN] Natural death detected! Rejoining...")
-            task.spawn(DoRejoin)
-        end)
-    end
-    local char = Player.Character
-    if char then task.spawn(function() OnCharacterAdded(char) end) end
-    Player.CharacterAdded:Connect(OnCharacterAdded)
-end
-
-SetupDeathDetection()
-
--- ============================================================
--- AUTO EXECUTE (ONLY AFTER REJOIN)
--- ============================================================
-task.spawn(function()
-    task.wait(3)
-    if getgenv().FULLY_MS_AFTER_REJOIN then
-        print("🔄 [REJOIN] Auto starting farm...")
-        getgenv().FULLY_MS_AFTER_REJOIN = nil
-
-        local clickAttempts = 0
-        while clickAttempts < 10 do
-            local success = ClickPlay()
-            if success then
-                break
-            end
-            clickAttempts = clickAttempts + 1
-            task.wait(2)
-        end
-
-        task.wait(2)
-        StartFullyFarm()
-    else
-        print("📌 XPISS STORE READY - Use F3 to open UI")
-    end
-end)
+print("📌 XPISS STORE READY - Use F3 to open UI")
 
 -- ============================================================
 -- ANTI AFK
