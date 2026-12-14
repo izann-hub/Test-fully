@@ -1,5 +1,5 @@
 -- ============================================================
--- XPISS STORE - FULLY MS V1 (AETHER UI EDITION - OPTIMIZED)
+-- XPISS STORE - FULLY MS V1 (AETHER UI EDITION - COMPLETE)
 -- ============================================================
 
 -- ============================================================
@@ -9,20 +9,30 @@ local function ClickPlay()
     local Players = game:GetService("Players")
     local LocalPlayer = Players.LocalPlayer
     if not LocalPlayer then return false end
+
     local PlayerGui = LocalPlayer:FindFirstChild("PlayerGui")
     if not PlayerGui then return false end
+
     local intro = PlayerGui:FindFirstChild("IntroUI")
     if not intro then return true end
+
     local playButton = nil
     for _, obj in pairs(intro:GetDescendants()) do
-        if obj:IsA("ImageButton") and obj.Name == "Play" then playButton = obj; break end
+        if obj:IsA("ImageButton") and obj.Name == "Play" then
+            playButton = obj
+            break
+        end
     end
+
     if not playButton then return false end
+
     pcall(function() playButton.MouseButton1Click:Fire() end)
+
     pcall(function()
         local VIM = game:GetService("VirtualInputManager")
         if VIM then
-            local pos, size = playButton.AbsolutePosition, playButton.AbsoluteSize
+            local pos = playButton.AbsolutePosition
+            local size = playButton.AbsoluteSize
             if pos.X > 0 and pos.Y > 0 then
                 VIM:SendMouseButtonEvent(pos.X + size.X / 2, pos.Y + size.Y / 2, 0, true, game, 0)
                 task.wait(0.05)
@@ -30,16 +40,23 @@ local function ClickPlay()
             end
         end
     end)
+
     pcall(function()
         local conns = getconnections(playButton.MouseButton1Click)
-        if conns then for _, conn in pairs(conns) do conn:Fire() end end
+        if conns then
+            for _, conn in pairs(conns) do
+                conn:Fire()
+            end
+        end
     end)
+
     task.wait(1)
     return true
 end
 
+local maxAttempts = 5
 local attempts = 0
-while attempts < 5 do
+while attempts < maxAttempts do
     if ClickPlay() then break end
     attempts = attempts + 1
     task.wait(1)
@@ -69,6 +86,7 @@ if not filtergc then
         return results
     end
 end
+
 if not getnilinstances then getnilinstances = function() return {} end end
 if not bit32 then bit32 = {} end
 if not bit32.bxor then
@@ -86,7 +104,9 @@ pcall(function()
     local gv = getgenv()
     local function tryFind(name, ln)
         local fn = filtergc("function", { StartLine = ln }, true)
-        if type(fn) ~= "function" then fn = (type(fn) == "table" and #fn > 0 and fn[1]) or nil end
+        if type(fn) ~= "function" then
+            fn = (type(fn) == "table" and #fn > 0 and fn[1]) or nil
+        end
         if not fn then
             local all = filtergc("function", { StartLine = ln })
             if type(all) == "table" and #all > 0 then fn = all[1] end
@@ -94,29 +114,40 @@ pcall(function()
         if fn then gv[name] = fn end
         return fn
     end
-    gv.Hyphon_2102 = tryFind("Hyphon_2102", 2102)
-    gv.Hyphon_2247 = tryFind("Hyphon_2247", 2247)
-    gv.Hyphon_2846 = tryFind("Hyphon_2846", 2846)
+
+    gv.Hyphon_2102     = tryFind("Hyphon_2102", 2102)
+    gv.Hyphon_2247     = tryFind("Hyphon_2247", 2247)
+    gv.Hyphon_2846     = tryFind("Hyphon_2846", 2846)
     gv.Hyphon_fake_dec = tryFind("Hyphon_fake_dec", 1097)
+
     if gv.Hyphon_2102 then
         gv.Hyphon_Encode = debug.getupvalue(gv.Hyphon_2102, 1)
         gv.Hyphon_Decode = debug.getupvalue(gv.Hyphon_2102, 21)
     end
+
     gv.Hyphon_Script = nil
     pcall(function()
         for _, o in pairs(getnilinstances()) do
-            if o:IsA("Script") and o.Name:len() == 32 then gv.Hyphon_Script = o; break end
+            if o:IsA("Script") and o.Name:len() == 32 then
+                gv.Hyphon_Script = o
+                break
+            end
         end
     end)
+
     if gv.Hyphon_2102 and gv.Hyphon_2247 and gv.Hyphon_2846 and gv.Hyphon_fake_dec then
         pcall(function()
             local HC = cloneref(game:GetService("MemoryStoreService")):FindFirstChild("Hyphon_Check")
             local RF = debug.getupvalue(gv.Hyphon_2247, 6)
-            if HC then hookfunction(HC.FireServer, function(s, ...) return s.FireServer(s, ...) end) end
+            if HC then
+                hookfunction(HC.FireServer, function(s, ...) return s.FireServer(s, ...) end)
+            end
             if RF then
                 hookfunction(RF.InvokeServer, function(s, ...)
                     local a = table.pack(...)
-                    if type(a[1]) == "table" and a[1][1] then gv.T1, gv.T2, gv.T3, gv.T4 = a[1][1], a[1][2], a[1][6], a[1][11] end
+                    if type(a[1]) == "table" and a[1][1] then
+                        gv.T1, gv.T2, gv.T3, gv.T4 = a[1][1], a[1][2], a[1][6], a[1][11]
+                    end
                     return s.InvokeServer(s, ...)
                 end)
             end
@@ -125,57 +156,97 @@ pcall(function()
             pcall(function()
                 local old = bit32.bxor
                 hookfunction(bit32.bxor, function(a, b)
-                    if not checkcaller() and getcallingscript() == gv.Hyphon_Script then return task.wait(9e9) end
+                    if not checkcaller() and getcallingscript() == gv.Hyphon_Script then
+                        return task.wait(9e9)
+                    end
                     return old(a, b)
                 end)
             end)
         end
     end
+
     pcall(function()
         for _, Object in pairs(getgc(true)) do
             if typeof(Object) == "table" and typeof(rawget(Object, "Homeless")) == "table" then
-                if rawget(Object.Homeless, "MaxDistance") then Object.Homeless.MaxDistance = 9e9 end
+                if rawget(Object.Homeless, "MaxDistance") then
+                    Object.Homeless.MaxDistance = 9e9
+                end
             end
         end
     end)
 end)
-getgenv().HyphonReady, getgenv().Emulator_Set = true, true
+
+getgenv().HyphonReady  = true
+getgenv().Emulator_Set = true
+
 pcall(function()
     local player = game:GetService("Players").LocalPlayer
     if player then player.Kick = function() return end end
     game:GetService("Players").Kick = function() return end
 end)
+
+-- Kick Popup Destroyer
 task.spawn(function()
     while getgenv().FULLY_MS_V1 do
         pcall(function()
             local coregui = game:GetService("CoreGui")
             local playerGui = game:GetService("Players").LocalPlayer and game:GetService("Players").LocalPlayer.PlayerGui
-            local keywords = { "Kick", "Ban", "Disconnect", "Error", "Moderation", "Warning", "Alert", "Popup", "Notice", "Detection", "Anti", "Handshake" }
-            local function isBadName(name) for _, kw in ipairs(keywords) do if name:find(kw) then return true end end return false end
-            for _, gui in pairs(coregui:GetChildren()) do if isBadName(gui.Name or "") then gui:Destroy() end end
-            if playerGui then for _, gui in pairs(playerGui:GetChildren()) do if isBadName(gui.Name or "") then gui:Destroy() end end end
+            local keywords = { "Kick", "Ban", "Disconnect", "Error", "Moderation", "Warning",
+                               "Alert", "Popup", "Notice", "Detection", "Anti", "Handshake" }
+            local function isBadName(name)
+                for _, kw in ipairs(keywords) do
+                    if name:find(kw) then return true end
+                end
+                return false
+            end
+            for _, gui in pairs(coregui:GetChildren()) do
+                if isBadName(gui.Name or "") then gui:Destroy() end
+            end
+            if playerGui then
+                for _, gui in pairs(playerGui:GetChildren()) do
+                    if isBadName(gui.Name or "") then gui:Destroy() end
+                end
+            end
         end)
         task.wait(0.1)
     end
 end)
+
 print("✅ HYPHON EMULATOR BYPASS ACTIVE")
 
 -- ============================================================
 -- [3] SERVICES & CONSTANTS
 -- ============================================================
-local Players = game:GetService("Players")
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local Workspace = game:GetService("Workspace")
-local RunService = game:GetService("RunService")
-local TweenService = game:GetService("TweenService")
-local Player = Players.LocalPlayer
+local Players            = game:GetService("Players")
+local ReplicatedStorage  = game:GetService("ReplicatedStorage")
+local Workspace          = game:GetService("Workspace")
+local RunService         = game:GetService("RunService")
+local UserInputService   = game:GetService("UserInputService")
+local CoreGui            = game:GetService("CoreGui")
+local TweenService       = game:GetService("TweenService")
 
+local LocalPlayer = Players.LocalPlayer
+local Player      = LocalPlayer
+local PlayerGui   = Player:WaitForChild("PlayerGui")
+
+-- ============================================================
+-- [4] REMOTE EVENT
+-- ============================================================
 local RemoteEventsFolder = ReplicatedStorage:WaitForChild("RemoteEvents", 15)
 local RemoteEvent = RemoteEventsFolder and RemoteEventsFolder:WaitForChild("ReliableRemoteEvent", 15)
-if not RemoteEvent then warn("[XPISS STORE] ReliableRemoteEvent not found") end
+if not RemoteEvent then
+    warn("[XPISS STORE] ReliableRemoteEvent not found - buying ingredients will not work in this place")
+end
 local RESPAWN_WARP = Vector3.new(999999, 9999999, 999999)
 
-local APRT_NAMES = { "CompactWalkupAPT1", "CompactWalkupAPT2", "CompactWalkupAPT3", "CompactWalkupAPT4", "CompactWalkupAPT5", "CompactWalkupAPT6" }
+-- ============================================================
+-- [5] APARTMENT DATA
+-- ============================================================
+local APRT_NAMES = {
+    "CompactWalkupAPT1", "CompactWalkupAPT2", "CompactWalkupAPT3",
+    "CompactWalkupAPT4", "CompactWalkupAPT5", "CompactWalkupAPT6",
+}
+
 local APRT_COORDS = {
     ["CompactWalkupAPT1"] = Vector3.new(897.535, 10.093, 40.186),
     ["CompactWalkupAPT2"] = Vector3.new(925.972, 10.093, 40.267),
@@ -186,171 +257,496 @@ local APRT_COORDS = {
 }
 
 -- ============================================================
--- [4] STATE
+-- [6] STATE
 -- ============================================================
-local FarmSettings = { OffsetY = 5, Amount = 8, ApartmentCost = 500, IngredientCost = 190 }
-local FarmState = { Cycles = 0, Sold = 0, MarshmallowsMade = 0, CurrentBatch = 0, Step = "Idle", Profit = 0 }
-local FarmRunning, StopRequest, FarmThread = false, false, nil
-local CONFIG = { Enabled = true, MaxDistance = 10, Transparency = 0.95 }
+local FarmSettings = {
+    OffsetY        = 5,
+    Amount         = 8,
+    ApartmentCost  = 500,
+    IngredientCost = 190,
+}
+
+local FarmState = {
+    Cycles            = 0,
+    Status            = "Idle",
+    Sold              = 0,
+    MarshmallowsMade  = 0,
+    OwnedAprt         = nil,
+    TotalIncome       = 0,
+    TotalExpense      = 0,
+    PreviousCash      = 0,
+    CurrentCash       = 0,
+    CashInitialized   = false,
+    BatchProgress     = "0/0",
+    CurrentBatch      = 0,
+    Step              = "Idle",
+    Runtime           = 0,
+    StartTime         = os.time(),
+    Profit            = 0,
+}
+
+local FarmRunning = false
+local StopRequest = false
+local FarmThread  = nil
+local StartTime   = os.time()
 
 -- ============================================================
--- [5] XRAY SYSTEM
+-- [7] XRAY CONFIG
 -- ============================================================
-local transparencyCache, allObjects, cacheValid = {}, {}, false
+local CONFIG = {
+    Enabled      = true,
+    MaxDistance  = 10,
+    Transparency = 0.95,
+}
+
+-- ============================================================
+-- [8] CLEANED OBJECTS
+-- ============================================================
 local function GetCleanedObjects()
     local objects = {}
     local map = Workspace:FindFirstChild("Map")
     if not map then return objects end
+
     local apartments = map:FindFirstChild("Apartments")
     if not apartments then return objects end
+
     for _, apt in pairs(apartments:GetChildren()) do
         if apt:IsA("Model") or apt:IsA("Folder") then
             local interior = apt:FindFirstChild("Interior") or apt
             interior = apt:FindFirstChild("floor") or apt
+
             for _, obj in pairs(interior:GetDescendants()) do
-                if obj:IsA("BasePart") and obj.Name ~= "Cooking Pot" then
-                    local p1, isBoard = obj.Parent, false
-                    while p1 do if p1.Name == "Board" then isBoard = true; break end p1 = p1.Parent end
-                    if not isBoard then
-                        local p2, isPlayer = obj.Parent, false
-                        while p2 do if p2:IsA("Model") and p2:FindFirstChild("Humanoid") then isPlayer = true; break end p2 = p2.Parent end
-                        if not isPlayer then table.insert(objects, obj) end
+                if obj:IsA("BasePart") then
+                    if obj.Name == "Cooking Pot" then continue end
+
+                    local parent = obj.Parent
+                    local isBoard = false
+                    while parent do
+                        if parent.Name == "Board" then isBoard = true; break end
+                        parent = parent.Parent
                     end
+                    if isBoard then continue end
+
+                    local parent2 = obj.Parent
+                    local isPlayer = false
+                    while parent2 do
+                        if parent2:IsA("Model") and parent2:FindFirstChild("Humanoid") then
+                            isPlayer = true
+                            break
+                        end
+                        parent2 = parent2.Parent
+                    end
+                    if isPlayer then continue end
+
+                    table.insert(objects, obj)
                 end
             end
         end
     end
     return objects
 end
+
+-- ============================================================
+-- [9] CACHE SYSTEM
+-- ============================================================
+local objectCache       = {}
+local transparencyCache = {}
+local allObjects        = {}
+local cacheValid        = false
+local objectCount       = 0
+
 local function UpdateObjectCache()
-    allObjects, cacheValid = GetCleanedObjects(), true
-    for _, obj in pairs(allObjects) do if not transparencyCache[obj] then pcall(function() transparencyCache[obj] = obj.Transparency or 0 end) end end
-end
-local function UpdateXRay()
-    if not CONFIG.Enabled then
-        for obj, trans in pairs(transparencyCache) do pcall(function() if obj and obj.Parent then obj.Transparency = trans end end) end
-        return
-    end
-    if not cacheValid then UpdateObjectCache(); return end
-    local Camera = Workspace.CurrentCamera
-    if not Camera then return end
-    local camPos = Camera.CFrame.Position
+    allObjects  = GetCleanedObjects()
+    cacheValid  = true
+    objectCount = #allObjects
+
     for _, obj in pairs(allObjects) do
-        if not obj or not obj.Parent then transparencyCache[obj] = nil
-        else
-            local dist = (obj.Position - camPos).Magnitude
-            local trans = transparencyCache[obj] or 0
-            if dist < CONFIG.MaxDistance then
-                local factor = 1 - (dist / CONFIG.MaxDistance)
-                trans = math.min(trans + (CONFIG.Transparency * factor), 1)
-            end
-            pcall(function() if obj.Transparency ~= trans then obj.Transparency = trans end end)
+        if not transparencyCache[obj] then
+            pcall(function()
+                transparencyCache[obj] = obj.Transparency or 0
+            end)
         end
     end
 end
-local updateCounter = 0
-RunService.Heartbeat:Connect(function()
-    updateCounter = updateCounter + 1
-    if updateCounter >= 2 then updateCounter = 0; pcall(UpdateXRay) end
-end)
-local function RefreshCache() cacheValid = false end
-pcall(function()
-    local map = Workspace:FindFirstChild("Map")
-    if map and map:FindFirstChild("Apartments") then
-        map.Apartments.ChildAdded:Connect(function() task.wait(0.5); RefreshCache() end)
-        map.Apartments.ChildRemoved:Connect(function() task.wait(0.5); RefreshCache() end)
-    end
-end)
 
 -- ============================================================
--- [6] RGB NAME & TELEPORT
+-- [10] XRAY UPDATE
 -- ============================================================
-local RGBEnabled, CurrentDisplayName, RGBLoop = true, "XPISS STORE", nil
+local updateCounter = 0
+local Camera        = workspace.CurrentCamera
+
+local function UpdateXRay()
+    if not CONFIG.Enabled then
+        for obj, trans in pairs(transparencyCache) do
+            pcall(function()
+                if obj and obj.Parent then obj.Transparency = trans end
+            end)
+        end
+        return
+    end
+
+    if not cacheValid then UpdateObjectCache(); return end
+    if not Camera then return end
+
+    local cameraPos   = Camera.CFrame.Position
+    local maxDist     = CONFIG.MaxDistance
+    local targetTrans = CONFIG.Transparency
+
+    for _, obj in pairs(allObjects) do
+        if not obj or not obj.Parent then
+            transparencyCache[obj] = nil
+        else
+            local dist          = (obj.Position - cameraPos).Magnitude
+            local originalTrans = transparencyCache[obj] or 0
+            local newTrans      = originalTrans
+
+            if dist < maxDist then
+                local factor = 1 - (dist / maxDist)
+                newTrans = math.min(originalTrans + (targetTrans * factor), 1)
+            end
+
+            pcall(function()
+                if obj.Transparency ~= newTrans then
+                    obj.Transparency = newTrans
+                end
+            end)
+        end
+    end
+end
+
+-- ============================================================
+-- [11] START / STOP XRAY
+-- ============================================================
+local xrayConnection = nil
+
+local function StartXRay()
+    if xrayConnection then return end
+    CONFIG.Enabled = true
+    cacheValid     = false
+    UpdateObjectCache()
+
+    xrayConnection = RunService.Heartbeat:Connect(function()
+        updateCounter = updateCounter + 1
+        if updateCounter >= 2 then
+            updateCounter = 0
+            pcall(UpdateXRay)
+        end
+    end)
+end
+
+local function StopXRay()
+    CONFIG.Enabled = false
+    if xrayConnection then
+        xrayConnection:Disconnect()
+        xrayConnection = nil
+    end
+    for obj, trans in pairs(transparencyCache) do
+        pcall(function()
+            if obj and obj.Parent then obj.Transparency = trans end
+        end)
+    end
+    print("🔮 X-Ray: OFF")
+end
+
+-- ============================================================
+-- [12] AUTO REFRESH
+-- ============================================================
+local function RefreshCache()
+    cacheValid = false
+    print("🔄 Refreshing X-Ray cache...")
+end
+
+local function SetupAutoRefresh()
+    local map = Workspace:FindFirstChild("Map")
+    if map then
+        local apartments = map:FindFirstChild("Apartments")
+        if apartments then
+            apartments.ChildAdded:Connect(function()
+                task.wait(0.5)
+                RefreshCache()
+            end)
+            apartments.ChildRemoved:Connect(function()
+                task.wait(0.5)
+                RefreshCache()
+            end)
+        end
+    end
+end
+
+-- ============================================================
+-- [13] RGB NAME
+-- ============================================================
+local RGBEnabled         = true
+local CurrentDisplayName = "XPISS STORE"
+local RGBLoop            = nil
+
 local function GenerateRGB()
     local colors = {
-        Color3.fromRGB(255, 0, 0), Color3.fromRGB(0, 255, 0), Color3.fromRGB(0, 0, 255),
-        Color3.fromRGB(255, 255, 0), Color3.fromRGB(255, 0, 255), Color3.fromRGB(0, 255, 255),
-        Color3.fromRGB(255, 165, 0), Color3.fromRGB(255, 20, 147), Color3.fromRGB(0, 255, 127),
-        Color3.fromRGB(138, 43, 226), Color3.fromRGB(255, 215, 0), Color3.fromRGB(0, 191, 255),
+        Color3.fromRGB(255, 0, 0),   Color3.fromRGB(0, 255, 0),
+        Color3.fromRGB(0, 0, 255),   Color3.fromRGB(255, 255, 0),
+        Color3.fromRGB(255, 0, 255), Color3.fromRGB(0, 255, 255),
+        Color3.fromRGB(255, 165, 0), Color3.fromRGB(255, 20, 147),
+        Color3.fromRGB(0, 255, 127), Color3.fromRGB(138, 43, 226),
+        Color3.fromRGB(255, 215, 0), Color3.fromRGB(0, 191, 255),
+        Color3.fromRGB(255, 105, 180), Color3.fromRGB(50, 205, 50),
+        Color3.fromRGB(255, 140, 0), Color3.fromRGB(147, 112, 219),
+        Color3.fromRGB(0, 250, 154), Color3.fromRGB(255, 69, 0),
+        Color3.fromRGB(218, 112, 214), Color3.fromRGB(0, 206, 209),
     }
     return colors[math.random(1, #colors)]
 end
+
 local function SetDisplayName(name, color)
     pcall(function()
-        local char = Workspace.Characters and Workspace.Characters:FindFirstChild(Player.Name)
+        local char = workspace.Characters:FindFirstChild(Player.Name)
         if char and char.Head then
             local nameTag = char.Head:FindFirstChild("NameTag")
             if nameTag and nameTag:FindFirstChild("MainFrame") then
-                local lbl = nameTag.MainFrame:FindFirstChild("NameLabel")
-                if lbl then if name then lbl.Text = name end if color then lbl.TextColor3 = color end end
+                local nameLabel = nameTag.MainFrame:FindFirstChild("NameLabel")
+                if nameLabel then
+                    if name then nameLabel.Text = name end
+                    if color then nameLabel.TextColor3 = color end
+                end
             end
+
+            local rankTag = char.Head:FindFirstChild("RankTag")
+            if rankTag and rankTag:FindFirstChild("MainFrame") then
+                local nameLabel = rankTag.MainFrame:FindFirstChild("NameLabel")
+                if nameLabel then
+                    if name then nameLabel.Text = name end
+                    if color then nameLabel.TextColor3 = color end
+                end
+            end
+
             for _, child in pairs(char.Head:GetDescendants()) do
                 if child:IsA("TextLabel") and child.Name:find("Name") then
-                    if name then child.Text = name end if color then child.TextColor3 = color end
+                    if name then child.Text = name end
+                    if color then child.TextColor3 = color end
                 end
             end
         end
     end)
 end
-local function ApplyName() if RGBEnabled then SetDisplayName(CurrentDisplayName, GenerateRGB()) else SetDisplayName(CurrentDisplayName, Color3.fromRGB(255, 255, 255)) end end
+
+local function ApplyName()
+    if RGBEnabled then
+        SetDisplayName(CurrentDisplayName, GenerateRGB())
+    else
+        SetDisplayName(CurrentDisplayName, Color3.fromRGB(255, 255, 255))
+    end
+end
+
 local function StartRGBName()
     if RGBLoop then return end
-    RGBEnabled = true; ApplyName()
-    RGBLoop = task.spawn(function() while RGBEnabled do task.wait(0.3); if RGBEnabled then SetDisplayName(nil, GenerateRGB()) end end end)
+    RGBEnabled = true
+    ApplyName()
+    RGBLoop = task.spawn(function()
+        while RGBEnabled do
+            task.wait(0.3)
+            if RGBEnabled then SetDisplayName(nil, GenerateRGB()) end
+        end
+    end)
 end
+
 local function StopRGBName()
     RGBEnabled = false
     if RGBLoop then task.cancel(RGBLoop); RGBLoop = nil end
     SetDisplayName(nil, Color3.fromRGB(255, 255, 255))
 end
 
-local tpActive, tpCancelled, tpBusy = false, false, false
-local function tpToPos(cx, cy, cz)
-    if tpActive then return end
-    tpActive, tpCancelled = true, false
-    local ch = Player.Character
-    local hrp, hum = ch and ch:FindFirstChild("HumanoidRootPart"), ch and ch:FindFirstChildOfClass("Humanoid")
-    if not hrp or not hum then tpActive = false; return end
-    local deathConn
-    deathConn = hum.Died:Connect(function() tpCancelled = true; if deathConn then deathConn:Disconnect(); deathConn = nil end end)
-    local ground = Instance.new("Part")
-    ground.Name, ground.Size, ground.CFrame = "GroundTemp", Vector3.new(99999, 1, 99999), CFrame.new(cx, -8, cz)
-    ground.Anchored, ground.CanCollide, ground.Transparency, ground.Parent = true, true, 1, Workspace
-    local startPos = hrp.Position
-    local travelT = (Vector3.new(cx, -4, cz) - startPos).Magnitude / 7
-    local elapsed = 0
-    while elapsed < travelT and not tpCancelled do
-        local t = math.clamp(elapsed / travelT, 0, 1)
-        local newPos = startPos:Lerp(Vector3.new(cx, -4, cz), t)
-        hrp.CFrame = CFrame.new(newPos) * (hrp.CFrame - hrp.CFrame.Position)
-        hrp.AssemblyLinearVelocity, hrp.AssemblyAngularVelocity = Vector3.zero, Vector3.zero
-        local _, dt = RunService.Stepped:Wait()
-        elapsed = elapsed + dt
+-- ============================================================
+-- [14] CASH DETECTION
+-- ============================================================
+local function GetCurrentCash()
+    local totalCash = 0
+    local function addValue(holder)
+        if not holder then return end
+        for _, stat in pairs(holder:GetChildren()) do
+            if stat:IsA("NumberValue") or stat:IsA("IntValue") or stat:IsA("StringValue") then
+                pcall(function()
+                    local val = stat.Value
+                    if type(val) == "number" then
+                        totalCash = totalCash + val
+                    elseif type(val) == "string" then
+                        local num = tonumber(val)
+                        if num then totalCash = totalCash + num end
+                    end
+                end)
+            end
+        end
     end
-    if not tpCancelled then hrp.CFrame = CFrame.new(cx, cy, cz) end
-    pcall(function() ground:Destroy() end)
-    if hum then hum.WalkSpeed = 16 end
-    if deathConn then deathConn:Disconnect(); deathConn = nil end
-    tpActive = false
+
+    addValue(Player:FindFirstChild("leaderstats"))
+    addValue(Player)
+    addValue(Player:FindFirstChild("Stats"))
+
+    return math.floor(totalCash)
 end
-local function af_TP(cf) tpToPos(cf.X, cf.Y, cf.Z); local w = 0; while tpActive and w < 200 do task.wait(0.1); w = w + 1 end; task.wait(0.3) end
-local function doSuicideTP(loc)
-    if tpBusy then return end
-    tpBusy = true
-    local hrp0 = Player.Character and Player.Character:FindFirstChild("HumanoidRootPart")
-    if not hrp0 then tpBusy = false; return end
-    hrp0.CFrame = CFrame.new(RESPAWN_WARP)
-    local newChar = Player.CharacterAdded:Wait()
-    local hrp = newChar:WaitForChild("HumanoidRootPart", 10)
-    if not hrp then tpBusy = false; return end
-    task.wait(0.8)
-    local targetCF = CFrame.new(loc.x, loc.y + 3, loc.z)
-    for _ = 1, 4 do hrp.CFrame = targetCF; task.wait(0.15) end
-    tpBusy = false; task.wait(0.2); ApplyName()
+
+local function FormatMoney(amount)
+    if amount == 0 then return "$0" end
+    local formatted = tostring(math.floor(amount))
+    local reversed  = formatted:reverse()
+    local withDots  = ""
+    for i = 1, #reversed do
+        if i > 1 and (i - 1) % 3 == 0 then withDots = withDots .. "." end
+        withDots = withDots .. reversed:sub(i, i)
+    end
+    return "$" .. withDots:reverse()
+end
+
+local function UpdateCashTracker()
+    local current = GetCurrentCash()
+    if not FarmState.CashInitialized and current > 0 then
+        FarmState.CashInitialized = true
+        FarmState.PreviousCash    = current
+        FarmState.CurrentCash     = current
+        return
+    end
+    if not FarmState.CashInitialized then return end
+
+    local change = current - FarmState.PreviousCash
+    if change > 0 then
+        FarmState.TotalIncome = FarmState.TotalIncome + change
+    elseif change < 0 then
+        FarmState.TotalExpense = FarmState.TotalExpense + math.abs(change)
+    end
+
+    FarmState.PreviousCash = current
+    FarmState.CurrentCash  = current
+    FarmState.Profit       = FarmState.TotalIncome - FarmState.TotalExpense
 end
 
 -- ============================================================
--- [7] FARMING LOGIC
+-- [15] TELEPORT FUNCTIONS
+-- ============================================================
+local tpActive    = false
+local tpCancelled = false
+local tpBusy      = false
+
+local function lerpChar(fromPos, toPos, speed)
+    local dist    = (toPos - fromPos).Magnitude
+    local travelT = dist / speed
+    local elapsed = 0
+
+    while elapsed < travelT and not tpCancelled do
+        local hrp2 = Player.Character and Player.Character:FindFirstChild("HumanoidRootPart")
+        if not hrp2 then break end
+
+        local t      = math.clamp(elapsed / travelT, 0, 1)
+        local newPos = fromPos:Lerp(toPos, t)
+        local offset = newPos - hrp2.Position
+
+        for _, p in pairs(Player.Character:GetDescendants()) do
+            if p:IsA("BasePart") and p ~= hrp2 then
+                pcall(function() p.CFrame = p.CFrame + offset end)
+            end
+        end
+
+        hrp2.CFrame = CFrame.new(newPos) * (hrp2.CFrame - hrp2.CFrame.Position)
+        hrp2.AssemblyLinearVelocity  = Vector3.zero
+        hrp2.AssemblyAngularVelocity = Vector3.zero
+
+        local _, dt = RunService.Stepped:Wait()
+        elapsed = elapsed + dt
+    end
+
+    if not tpCancelled then
+        local hrp3 = Player.Character and Player.Character:FindFirstChild("HumanoidRootPart")
+        if hrp3 then hrp3.CFrame = CFrame.new(toPos) * (hrp3.CFrame - hrp3.CFrame.Position) end
+    end
+end
+
+local function tpToPos(cx, cy, cz)
+    if tpActive then return end
+    tpActive    = true
+    tpCancelled = false
+
+    local ch  = Player.Character
+    local hrp = ch and ch:FindFirstChild("HumanoidRootPart")
+    local hum = ch and ch:FindFirstChildOfClass("Humanoid")
+    if not hrp or not hum then tpActive = false; return end
+
+    local deathConn
+    deathConn = hum.Died:Connect(function()
+        tpCancelled = true
+        if deathConn then deathConn:Disconnect(); deathConn = nil end
+    end)
+
+    local UNDERGROUND_Y = -4.00
+    local UG_SPEED      = 7
+
+    local ground = Instance.new("Part")
+    ground.Name         = "GroundTemp"
+    ground.Size         = Vector3.new(99999, 1, 99999)
+    ground.CFrame       = CFrame.new(cx, UNDERGROUND_Y - 4, cz)
+    ground.Anchored     = true
+    ground.CanCollide   = true
+    ground.Transparency = 1
+    ground.Parent       = workspace
+
+    local curHrp = Player.Character and Player.Character:FindFirstChild("HumanoidRootPart")
+    if curHrp and not tpCancelled then
+        local startPos = curHrp.Position
+        lerpChar(startPos, Vector3.new(startPos.X, UNDERGROUND_Y, startPos.Z), UG_SPEED)
+
+        curHrp = Player.Character and Player.Character:FindFirstChild("HumanoidRootPart")
+        if curHrp and not tpCancelled then
+            lerpChar(curHrp.Position, Vector3.new(cx, UNDERGROUND_Y, cz), UG_SPEED)
+        end
+
+        curHrp = Player.Character and Player.Character:FindFirstChild("HumanoidRootPart")
+        if curHrp and not tpCancelled then
+            lerpChar(curHrp.Position, Vector3.new(cx, cy, cz), UG_SPEED)
+        end
+    end
+
+    pcall(function() ground:Destroy() end)
+
+    local hum2 = Player.Character and Player.Character:FindFirstChildOfClass("Humanoid")
+    if hum2 then hum2.WalkSpeed = 16 end
+    if deathConn then deathConn:Disconnect(); deathConn = nil end
+
+    tpActive = false
+end
+
+local function af_TP(cf)
+    local x, y, z
+    if typeof(cf) == "CFrame" then x, y, z = cf.X, cf.Y, cf.Z
+    elseif typeof(cf) == "Vector3" then x, y, z = cf.X, cf.Y, cf.Z
+    else return end
+
+    tpToPos(x, y, z)
+
+    local w = 0
+    while tpActive and w < 200 do task.wait(0.1); w = w + 1 end
+    task.wait(0.3)
+end
+
+local function doSuicideTP(loc)
+    if tpBusy then return end
+    tpBusy = true
+
+    local ch   = Player.Character
+    local hrp0 = ch and ch:FindFirstChild("HumanoidRootPart")
+    if not hrp0 then tpBusy = false; return end
+
+    hrp0.CFrame = CFrame.new(RESPAWN_WARP)
+    local newChar = Player.CharacterAdded:Wait()
+    local hrp     = newChar:WaitForChild("HumanoidRootPart", 10)
+    if not hrp then tpBusy = false; return end
+
+    task.wait(0.8)
+    local targetCF = CFrame.new(loc.x, loc.y + 3, loc.z)
+    for _ = 1, 4 do hrp.CFrame = targetCF; task.wait(0.15) end
+
+    tpBusy = false
+    task.wait(0.2)
+    ApplyName()
+end
+
+-- ============================================================
+-- [16] APARTMENT FUNCTIONS
 -- ============================================================
 local function GetAprtBoardText(board)
     local txt = ""
@@ -360,11 +756,13 @@ local function GetAprtBoardText(board)
         local tl = sg and sg:FindFirstChildWhichIsA("TextLabel", true)
         if tl then txt = tl.Text end
     end
+
     if txt == "" then
         local sg = board:FindFirstChild("SurfaceGui")
         if sg then
             local occ = sg:FindFirstChild("Occupation")
-            if occ then txt = occ.Text
+            if occ then
+                txt = occ.Text
             else
                 local tl = sg:FindFirstChildWhichIsA("TextLabel", true)
                 if tl then txt = tl.Text end
@@ -373,34 +771,53 @@ local function GetAprtBoardText(board)
     end
     return txt
 end
+
 local function FindAprt()
-    local map = Workspace:FindFirstChild("Map")
+    local map       = Workspace:FindFirstChild("Map")
     local aptFolder = map and map:FindFirstChild("Apartments")
     if not aptFolder then return nil, nil end
+
     local owned, vacant = nil, nil
     for _, name in ipairs(APRT_NAMES) do
         local obj = aptFolder:FindFirstChild(name)
-        if obj and (obj:IsA("Model") or obj:IsA("Folder")) then
-            local board = obj:FindFirstChild("Board", true)
-            if board then
-                local txt = GetAprtBoardText(board)
-                if txt == Player.Name then owned = { obj = obj, board = board }
-                elseif txt == "VACANT" and not owned and not vacant then vacant = { obj = obj, board = board } end
-            end
+        if not obj or not (obj:IsA("Model") or obj:IsA("Folder")) then continue end
+
+        local board = obj:FindFirstChild("Board", true)
+        if not board then continue end
+
+        local txt = GetAprtBoardText(board)
+        if txt == Player.Name then
+            owned = { obj = obj, board = board }
+        elseif txt == "VACANT" and not owned and not vacant then
+            vacant = { obj = obj, board = board }
         end
     end
+
     if owned then return owned, "Owned" end
     return vacant, "Vacant"
 end
+
+local function getAprtObjByName(name)
+    if not name then return nil end
+    local map    = Workspace:FindFirstChild("Map")
+    local folder = map and map:FindFirstChild("Apartments")
+    local obj    = folder and folder:FindFirstChild(name)
+    if obj and (obj:IsA("Model") or obj:IsA("Folder")) then return obj end
+    return nil
+end
+
 local function GetOwnedAprtTarget()
     local cachedName = getgenv().FA_OWNED_APRT
     if cachedName then
         local coords = APRT_COORDS[cachedName]
         if coords then
-            local obj = (Workspace:FindFirstChild("Map") and Workspace.Map:FindFirstChild("Apartments") and Workspace.Map.Apartments:FindFirstChild(cachedName))
-            return coords, obj and { obj = obj }
+            local entry = nil
+            local obj = getAprtObjByName(cachedName)
+            if obj then entry = { obj = obj } end
+            return coords, entry
         end
     end
+
     local entry, status = FindAprt()
     if entry and status == "Owned" then
         getgenv().FA_OWNED_APRT = entry.obj.Name
@@ -409,31 +826,57 @@ local function GetOwnedAprtTarget()
     end
     return nil
 end
+
+-- ============================================================
+-- [17] ENSURE BUY APARTMENT
+-- ============================================================
 local function EnsureBuyAprt()
     local entry, status = FindAprt()
     if not entry then return false end
-    if status == "Owned" then FarmState.OwnedAprt, getgenv().FA_OWNED_APRT = entry.obj.Name, entry.obj.Name return true end
+    if status == "Owned" then
+        FarmState.OwnedAprt    = entry.obj.Name
+        getgenv().FA_OWNED_APRT = entry.obj.Name
+        return true
+    end
+
     FarmState.Step = "🏠 Buying Apartment (Cost: $500)"
-    local board = entry.board
+    local board     = entry.board
     local backboard = board:FindFirstChild("backboard")
-    local bp = backboard and backboard:FindFirstChildWhichIsA("ProximityPrompt", true) or board:FindFirstChildWhichIsA("ProximityPrompt", true)
+    local bp        = backboard and backboard:FindFirstChildWhichIsA("ProximityPrompt", true)
+    if not bp then bp = board:FindFirstChildWhichIsA("ProximityPrompt", true) end
     if not bp then return false end
-    bp.MaxActivationDistance, bp.HoldDuration, bp.RequiresLineOfSight = 9e9, 0, false
-    doSuicideTP({ x = backboard and backboard.Position.X or board.Position.X, y = backboard and backboard.Position.Y + 3 or board.Position.Y + 3, z = backboard and backboard.Position.Z or board.Position.Z })
+
+    bp.MaxActivationDistance = 9e9
+    bp.HoldDuration          = 0
+    bp.RequiresLineOfSight   = false
+
+    doSuicideTP({
+        x = backboard and backboard.Position.X or board.Position.X,
+        y = backboard and backboard.Position.Y + 3 or board.Position.Y + 3,
+        z = backboard and backboard.Position.Z or board.Position.Z,
+    })
     task.wait(0.5)
-    for _ = 1, 8 do
+
+    for attempt = 1, 8 do
         if StopRequest then return false end
         fireproximityprompt(bp)
         task.wait(1.5)
-        if GetAprtBoardText(board) == Player.Name then
-            FarmState.OwnedAprt, getgenv().FA_OWNED_APRT = entry.obj.Name, entry.obj.Name
-            FarmState.TotalExpense = (FarmState.TotalExpense or 0) + FarmSettings.ApartmentCost
+
+        local txt = GetAprtBoardText(board)
+        if txt == Player.Name then
+            FarmState.OwnedAprt     = entry.obj.Name
+            getgenv().FA_OWNED_APRT = entry.obj.Name
+            FarmState.TotalExpense  = FarmState.TotalExpense + FarmSettings.ApartmentCost
             task.wait(0.5)
             return true
         end
     end
     return false
 end
+
+-- ============================================================
+-- [18] BUY SYSTEM
+-- ============================================================
 local function GetIngredientCount()
     local water, sugar, gelatin = 0, 0, 0
     if Player.Backpack then
@@ -445,166 +888,385 @@ local function GetIngredientCount()
     end
     return water, sugar, gelatin
 end
+
+local function BuyWater()   pcall(function() RemoteEvent:FireServer(buffer.fromstring("\024\019\003")) end) end
+local function BuySugar()   pcall(function() RemoteEvent:FireServer(buffer.fromstring("\024\019\002")) end) end
+local function BuyGelatin() pcall(function() RemoteEvent:FireServer(buffer.fromstring("\024\019\001")) end) end
+
 local function BuyAll(amount)
     amount = amount or FarmSettings.Amount
-    FarmState.Step = "🛒 Buying Ingredients"
+    FarmState.Step = "🛒 Buying Ingredients (Cost: $" .. (amount * FarmSettings.IngredientCost) .. ")"
+
     for i = 1, amount do
         if StopRequest then return end
         local w, s, g = GetIngredientCount()
-        if w < i and RemoteEvent then pcall(function() RemoteEvent:FireServer(buffer.fromstring("\024\019\003")) end); task.wait(0.45) end
-        if s < i and RemoteEvent then pcall(function() RemoteEvent:FireServer(buffer.fromstring("\024\019\002")) end); task.wait(0.45) end
-        if g < i and RemoteEvent then pcall(function() RemoteEvent:FireServer(buffer.fromstring("\024\019\001")) end); task.wait(0.45) end
+        if w < i then BuyWater();   task.wait(0.45) end
+        if s < i then BuySugar();   task.wait(0.45) end
+        if g < i then BuyGelatin(); task.wait(0.45) end
     end
-    local fW, fS, fG = GetIngredientCount()
-    return fW >= amount and fS >= amount and fG >= amount
+
+    local finalW, finalS, finalG = GetIngredientCount()
+    if finalW >= amount and finalS >= amount and finalG >= amount then
+        FarmState.TotalExpense = FarmState.TotalExpense + (amount * FarmSettings.IngredientCost)
+        return true
+    else
+        print("⚠️ [BUY] Failed! Retrying...")
+        return false
+    end
 end
+
+-- ============================================================
+-- [19] FIND LAMONT
+-- ============================================================
 local function findLamont()
-    if Workspace.Folders and Workspace.Folders.NPCs then
-        for _, v in pairs(Workspace.Folders.NPCs:GetChildren()) do if v.Name == "Lamont Bell" then return v end end
+    if workspace.Folders and workspace.Folders.NPCs then
+        for _, v in pairs(workspace.Folders.NPCs:GetChildren()) do
+            if v.Name == "Lamont Bell" then return v end
+        end
     end
-    for _, v in pairs(Workspace:GetDescendants()) do if v.Name == "Lamont Bell" and v:IsA("Model") then return v end end
+    for _, v in pairs(workspace:GetDescendants()) do
+        if v.Name == "Lamont Bell" and v:IsA("Model") then return v end
+    end
     return nil
 end
+
+-- ============================================================
+-- [20] NOCLIP
+-- ============================================================
+local noclip_connection = nil
+
+local function EnableNoClipPermanent()
+    if noclip_connection then return end
+    noclip_connection = RunService.RenderStepped:Connect(function()
+        local char = Player.Character
+        if not char then return end
+        local hum = char:FindFirstChildOfClass("Humanoid")
+        if not hum or hum.Health <= 0 then return end
+        for _, part in pairs(char:GetDescendants()) do
+            if part:IsA("BasePart") then
+                pcall(function() part.CanCollide = false end)
+            end
+        end
+    end)
+end
+
+local function DisableNoClipPermanent()
+    if noclip_connection then
+        noclip_connection:Disconnect()
+        noclip_connection = nil
+    end
+    pcall(function()
+        local char = Player.Character
+        if char then
+            for _, part in pairs(char:GetDescendants()) do
+                if part:IsA("BasePart") then
+                    pcall(function() part.CanCollide = true end)
+                end
+            end
+        end
+    end)
+end
+
+-- ============================================================
+-- [21] FLY LOCK TO POT
+-- ============================================================
+local function QuickTeleportToPot(Pot)
+    local char = Player.Character
+    if not char then return false end
+
+    local hrp = char:FindFirstChild("HumanoidRootPart")
+    if not hrp then return false end
+
+    local hum = char:FindFirstChildOfClass("Humanoid")
+    if not hum then return false end
+
+    local cookPos = Pot.CFrame - Vector3.new(0, FarmSettings.OffsetY, 0)
+
+    hrp.CFrame = cookPos
+    hrp.AssemblyLinearVelocity  = Vector3.zero
+    hrp.AssemblyAngularVelocity = Vector3.zero
+
+    for _, part in pairs(char:GetDescendants()) do
+        if part:IsA("BasePart") and part ~= hrp then
+            pcall(function()
+                part.CFrame = cookPos
+                part.AssemblyLinearVelocity  = Vector3.zero
+                part.AssemblyAngularVelocity = Vector3.zero
+            end)
+        end
+    end
+
+    hum.PlatformStand = true
+    hum.AutoRotate    = true
+    hum.WalkSpeed     = 0
+
+    for _, v in pairs(hrp:GetChildren()) do
+        if v.Name == "FlyLock" then v:Destroy() end
+    end
+
+    local bp = Instance.new("BodyPosition")
+    bp.Name     = "FlyLock"
+    bp.Parent   = hrp
+    bp.MaxForce = Vector3.new(4000, 4000, 4000)
+    bp.P        = 2000
+    bp.D        = 100
+    bp.Position = cookPos.Position
+
+    local bg = Instance.new("BodyGyro")
+    bg.Name      = "FlyLock"
+    bg.Parent    = hrp
+    bg.MaxTorque = Vector3.new(4000, 4000, 4000)
+    bg.P        = 2000
+    bg.D        = 100
+    bg.CFrame   = hrp.CFrame
+
+    return true
+end
+
+local function DisableFlyLock()
+    local char = Player.Character
+    if not char then return end
+
+    local hum = char:FindFirstChildOfClass("Humanoid")
+    if hum then
+        hum.PlatformStand = false
+        hum.WalkSpeed     = 16
+    end
+
+    local hrp = char:FindFirstChild("HumanoidRootPart")
+    if hrp then
+        for _, v in pairs(hrp:GetChildren()) do
+            if v.Name == "FlyLock" then v:Destroy() end
+        end
+    end
+end
+
+-- ============================================================
+-- [22] COOK HELPERS
+-- ============================================================
 local function af_FirePrompt(prompt)
     if not prompt or not prompt.Parent then return end
     pcall(function()
         local od, ol = prompt.MaxActivationDistance, prompt.RequiresLineOfSight
-        prompt.MaxActivationDistance, prompt.RequiresLineOfSight = 9999, false
+        prompt.MaxActivationDistance = 9999
+        prompt.RequiresLineOfSight   = false
         task.wait(0.05)
         fireproximityprompt(prompt)
         task.wait(0.1)
-        prompt.MaxActivationDistance, prompt.RequiresLineOfSight = od, ol
+        prompt.MaxActivationDistance = od
+        prompt.RequiresLineOfSight   = ol
     end)
 end
+
 local function af_Equip(toolName)
     local hum = Player.Character and Player.Character:FindFirstChildOfClass("Humanoid")
     if not hum then return end
-    local tool = (Player.Backpack and Player.Backpack:FindFirstChild(toolName)) or (Player.Character and Player.Character:FindFirstChild(toolName))
+    local tool = (Player.Backpack and Player.Backpack:FindFirstChild(toolName))
+              or (Player.Character and Player.Character:FindFirstChild(toolName))
     if tool then pcall(function() hum:EquipTool(tool) end) end
 end
+
 local function af_Unequip()
     local hum = Player.Character and Player.Character:FindFirstChildOfClass("Humanoid")
     if hum then pcall(function() hum:UnequipTools() end) end
 end
+
 local function af_Tween(cf)
     local hrp = Player.Character and Player.Character:FindFirstChild("HumanoidRootPart")
     if not hrp then return end
-    local tw = TweenService:Create(hrp, TweenInfo.new(math.max((hrp.Position - cf.Position).Magnitude / 20, 0.05), Enum.EasingStyle.Linear), { CFrame = cf })
-    tw:Play(); tw.Completed:Wait()
+    local dist = (hrp.Position - cf.Position).Magnitude
+    local tw   = TweenService:Create(
+        hrp,
+        TweenInfo.new(math.max(dist / 20, 0.05), Enum.EasingStyle.Linear),
+        { CFrame = cf }
+    )
+    tw:Play()
+    tw.Completed:Wait()
 end
+
+-- ============================================================
+-- [23] COOK MARSHMALLOW
+-- ============================================================
 local function CookMarshmallow(amount, skipBuy)
     amount = amount or FarmSettings.Amount
-    FarmState.CurrentBatch = 0
+    FarmState.BatchProgress = "0/" .. amount
+    FarmState.CurrentBatch  = 0
+
     if not skipBuy then
-        local hrp = Player.Character and Player.Character:FindFirstChild("HumanoidRootPart")
-        if hrp and (hrp.Position - Vector3.new(510, 4, 602)).Magnitude >= 20 then
+        local char = Player.Character
+        local hrp  = char and char:FindFirstChild("HumanoidRootPart")
+        local isNearStore = false
+
+        if hrp then
+            local dist = (hrp.Position - Vector3.new(510, 4, 602)).Magnitude
+            if dist < 20 then isNearStore = true end
+        end
+
+        if not isNearStore then
             FarmState.Step = "🚗 Going to Store"
             doSuicideTP({ x = 510, y = 4, z = 602 })
             task.wait(1)
         end
+
         FarmState.Step = "🛒 Buying Ingredients"
         local buySuccess = false
-        for _ = 1, 10 do
+        for retry = 1, 10 do
             buySuccess = BuyAll(amount)
             if buySuccess then break end
-            task.wait(2); doSuicideTP({ x = 510, y = 4, z = 602 }); task.wait(1)
+            print("⚠️ [BUY] Retry " .. retry .. "/10...")
+            task.wait(2)
+            doSuicideTP({ x = 510, y = 4, z = 602 })
+            task.wait(1)
         end
-        if not buySuccess then task.wait(5); return true end
+
+        if not buySuccess then
+            print("⚠️ [COOK] Skip cycle, waiting...")
+            task.wait(5)
+            return true
+        end
         task.wait(0.5)
     end
+
     FarmState.Step = "🚗 Going to Apartment"
     local targetPos, entry = GetOwnedAprtTarget()
-    if not targetPos then task.wait(5); return true end
+    if not targetPos then
+        print("⚠️ [COOK] No apartment found, skipping...")
+        task.wait(5)
+        return true
+    end
+
     af_TP(CFrame.new(targetPos.X, targetPos.Y + 3, targetPos.Z))
     task.wait(1)
+
     local House = entry and entry.obj
-    if not House then task.wait(5); return true end
+    if not House then
+        local _, newEntry = GetOwnedAprtTarget()
+        House = newEntry and newEntry.obj
+    end
+    if not House then
+        print("⚠️ [COOK] House not found, skipping...")
+        task.wait(5)
+        return true
+    end
+
     local Interior = House:FindFirstChild("Interior") or House
-    for _, v in pairs(Interior:GetChildren()) do if v.Name == "Floor" then pcall(function() v.CanCollide = false end) end end
-    local Pot = Interior:FindFirstChild("Cooking Pot", true)
+    for _, v in pairs(Interior:GetChildren()) do
+        if v.Name == "Floor" then
+            pcall(function() v.CanCollide = false end)
+        end
+    end
+
+    local Pot       = Interior:FindFirstChild("Cooking Pot", true)
     local PotPrompt = nil
     if Pot then
         local att = Pot:FindFirstChild("Attachment")
-        PotPrompt = att and att:FindFirstChildOfClass("ProximityPrompt") or Pot:FindFirstChildWhichIsA("ProximityPrompt", true)
+        PotPrompt = att and att:FindFirstChildOfClass("ProximityPrompt")
+                 or Pot:FindFirstChildWhichIsA("ProximityPrompt", true)
     end
-    if not Pot or not PotPrompt then task.wait(5); return true end
-    local function EnableNoClipPermanent()
-        if getgenv().noclip_connection then return end
-        getgenv().noclip_connection = RunService.RenderStepped:Connect(function()
-            local char = Player.Character
-            if char then for _, part in pairs(char:GetDescendants()) do if part:IsA("BasePart") then pcall(function() part.CanCollide = false end) end end end
-        end)
+    if not Pot or not PotPrompt then
+        print("⚠️ [COOK] Pot not found, skipping...")
+        task.wait(5)
+        return true
     end
+
     EnableNoClipPermanent()
-    local char = Player.Character
-    if char then
-        local hrp, hum = char:FindFirstChild("HumanoidRootPart"), char:FindFirstChildOfClass("Humanoid")
-        if hrp and hum then
-            local cookPos = Pot.CFrame - Vector3.new(0, FarmSettings.OffsetY, 0)
-            hrp.CFrame = cookPos
-            hum.PlatformStand, hum.WalkSpeed = true, 0
-            local bp = Instance.new("BodyPosition"); bp.Parent, bp.MaxForce, bp.P, bp.D, bp.Position = hrp, Vector3.new(4000, 4000, 4000), 2000, 100, cookPos.Position
-            local bg = Instance.new("BodyGyro"); bg.Parent, bg.MaxTorque, bg.P, bg.D, bg.CFrame = hrp, Vector3.new(4000, 4000, 4000), 2000, 100, hrp.CFrame
-        end
-    end
+    QuickTeleportToPot(Pot)
+
     for i = 1, amount do
         if StopRequest then return false end
-        FarmState.CurrentBatch = i
+        FarmState.CurrentBatch  = i
+        FarmState.BatchProgress = i .. "/" .. amount
+
+        -- Water
         FarmState.Step = "💧 Pouring Water (" .. i .. "/" .. amount .. ")"
         if not Player.Character:FindFirstChild("Water") then af_Equip("Water") end
-        task.wait(1); af_FirePrompt(PotPrompt); task.wait(2.5)
-        FarmState.Step = "⏳ Waiting Water"
+        task.wait(1)
+        af_FirePrompt(PotPrompt)
+        task.wait(2.5)
+
+        FarmState.Step = "⏳ Waiting Water (" .. i .. "/" .. amount .. ")"
         local timeout = 0
         while timeout < 21 do
             if StopRequest then return false end
             local timer = Pot:FindFirstChild("Timer")
             if timer and timer:IsA("TextLabel") and timer.Text == "0" then break end
-            task.wait(0.5); timeout = timeout + 0.5
+            task.wait(0.5)
+            timeout = timeout + 0.5
         end
+
+        -- Sugar
         FarmState.Step = "🧂 Adding Sugar (" .. i .. "/" .. amount .. ")"
         if not Player.Character:FindFirstChild("Sugar Block Bag") then af_Equip("Sugar Block Bag") end
-        task.wait(1); af_FirePrompt(PotPrompt); task.wait(2.5); af_Unequip()
-        FarmState.Step = "⏳ Waiting Sugar"
+        task.wait(1)
+        af_FirePrompt(PotPrompt)
+        task.wait(2.5)
+        af_Unequip()
+
+        FarmState.Step = "⏳ Waiting Sugar (" .. i .. "/" .. amount .. ")"
         timeout = 0
         while timeout < 1 do
             if StopRequest then return false end
             local timer = Pot:FindFirstChild("Timer")
             if timer and timer:IsA("TextLabel") and timer.Text == "0" then break end
-            task.wait(0.5); timeout = timeout + 0.5
+            task.wait(0.5)
+            timeout = timeout + 0.5
         end
+
+        -- Gelatin
         FarmState.Step = "🧪 Adding Gelatin (" .. i .. "/" .. amount .. ")"
-        af_Unequip(); task.wait(1)
+        af_Unequip()
+        task.wait(1)
         if not Player.Character:FindFirstChild("Gelatin") then af_Equip("Gelatin") end
-        af_FirePrompt(PotPrompt); task.wait(2.5)
-        FarmState.Step = "⏳ Waiting Gelatin"
+        af_FirePrompt(PotPrompt)
+        task.wait(2.5)
+
+        FarmState.Step = "⏳ Waiting Gelatin (" .. i .. "/" .. amount .. ")"
         timeout = 0
         while timeout < 46 do
             if StopRequest then return false end
             local timer = Pot:FindFirstChild("Timer")
             if timer and timer:IsA("TextLabel") and timer.Text == "0" then break end
-            task.wait(0.5); timeout = timeout + 0.5
+            task.wait(0.5)
+            timeout = timeout + 0.5
         end
+
+        -- Collect
         FarmState.Step = "🛍️ Collecting Marshmallow (" .. i .. "/" .. amount .. ")"
         if not Player.Character:FindFirstChild("Empty Bag") then af_Equip("Empty Bag") end
-        task.wait(1); af_FirePrompt(PotPrompt); task.wait(1); af_Unequip()
+        task.wait(1)
+        af_FirePrompt(PotPrompt)
+        task.wait(1)
+        af_Unequip()
+
         FarmState.MarshmallowsMade = FarmState.MarshmallowsMade + 1
+        UpdateCashTracker()
     end
-    local hum2 = Player.Character and Player.Character:FindFirstChildOfClass("Humanoid")
-    if hum2 then hum2.PlatformStand, hum2.WalkSpeed = false, 16 end
-    local hrp2 = Player.Character and Player.Character:FindFirstChild("HumanoidRootPart")
-    if hrp2 then for _, v in pairs(hrp2:GetChildren()) do if v.Name == "FlyLock" or v:IsA("BodyPosition") or v:IsA("BodyGyro") then v:Destroy() end end end
+
+    DisableFlyLock()
     return true
 end
+
+-- ============================================================
+-- [24] SELL MARSHMALLOW
+-- ============================================================
 local function SellMarshmallow()
     FarmState.Step = "💰 Selling Marshmallows"
     af_TP(CFrame.new(510, 4, 602))
+
     local timeout = 0
-    while not findLamont() and timeout < 10 do task.wait(0.5); timeout = timeout + 0.5 end
+    while not findLamont() and timeout < 10 do
+        task.wait(0.5)
+        timeout = timeout + 0.5
+    end
     task.wait(1)
+
     af_Tween(CFrame.new(511, 4, 598))
+
     local lamont = findLamont()
-    local sellP = lamont and lamont:FindFirstChild("UpperTorso") and lamont.UpperTorso:FindFirstChildOfClass("ProximityPrompt")
-    local sold = 0
+    local sellP  = lamont and lamont:FindFirstChild("UpperTorso")
+                        and lamont.UpperTorso:FindFirstChildOfClass("ProximityPrompt")
+    local sold   = 0
+
     if Player.Backpack and sellP then
         for _, v in pairs(Player.Backpack:GetChildren()) do
             if StopRequest then break end
@@ -613,48 +1275,110 @@ local function SellMarshmallow()
                 if hum2 then pcall(function() hum2:EquipTool(v) end) end
                 af_FirePrompt(sellP)
                 sold = sold + 1
-                FarmState.Sold = (FarmState.Sold or 0) + 1
+                FarmState.Sold = FarmState.Sold + 1
                 task.wait(0.25)
             end
         end
     end
+
+    UpdateCashTracker()
     return sold > 0
 end
-local CurrentCycle, isFirstCycle = 0, true
+
+-- ============================================================
+-- [25] FULL CYCLE
+-- ============================================================
+local CurrentCycle  = 0
+local isFirstCycle  = true
+
 local function FullCycle()
+    FarmState.BatchProgress = "0/" .. FarmSettings.Amount
+    FarmState.CurrentBatch  = 0
+
     if isFirstCycle then
-        FarmState.Step = "🏠 Buying Apartment"
-        if not EnsureBuyAprt() then task.wait(5); return true end
+        FarmState.Step = "🏠 Buying Apartment (Cost: $500)"
+        if not EnsureBuyAprt() then
+            print("⚠️ [CYCLE] Failed to buy apartment, retrying...")
+            task.wait(5)
+            return true
+        end
+        task.wait(1)
+        FarmState.Step = "🔒 Locking Door"
+        task.wait(0.5)
         isFirstCycle = false
     end
-    if not CookMarshmallow(FarmSettings.Amount, false) then task.wait(5); return true end
+
+    local cookSuccess = CookMarshmallow(FarmSettings.Amount, false)
+    if not cookSuccess then
+        print("⚠️ [CYCLE] Cook failed, skipping...")
+        task.wait(5)
+        return true
+    end
+
+    DisableFlyLock()
     SellMarshmallow()
-    CurrentCycle = CurrentCycle + 1
-    FarmState.Cycles = CurrentCycle
+    task.wait(0.5)
+
+    CurrentCycle       = CurrentCycle + 1
+    FarmState.Cycles   = CurrentCycle
+    UpdateCashTracker()
     return true
 end
+
+-- ============================================================
+-- [26] START / STOP
+-- ============================================================
 local function StartFullyFarm()
     if FarmRunning then return end
-    FarmRunning, StopRequest, CurrentCycle, isFirstCycle = true, false, 0, true
-    FarmState.Cycles, FarmState.Sold, FarmState.MarshmallowsMade, FarmState.Step = 0, 0, 0, "Starting"
+    FarmRunning = true
+    StopRequest = false
+    CurrentCycle = 0
+    isFirstCycle = true
+
+    FarmState.Cycles           = 0
+    FarmState.Sold             = 0
+    FarmState.MarshmallowsMade = 0
+    FarmState.BatchProgress    = "0/" .. FarmSettings.Amount
+    FarmState.CurrentBatch     = 0
+    FarmState.CashInitialized  = false
+    FarmState.CurrentCash      = 0
+    FarmState.PreviousCash     = 0
+    FarmState.TotalIncome      = 0
+    FarmState.TotalExpense     = 0
+    FarmState.Step             = "Starting"
+    FarmState.StartTime        = os.time()
+    StartTime                  = os.time()
+
     StartRGBName()
+
     FarmThread = task.spawn(function()
         while FarmRunning and not StopRequest do
             FullCycle()
             task.wait(1)
         end
-        FarmRunning, FarmState.Step = false, "Idle"
+        FarmRunning      = false
+        FarmState.Status = "Stopped"
+        FarmState.Step   = "Idle"
         StopRGBName()
     end)
 end
+
 local function StopFullyFarm()
-    StopRequest, FarmRunning, FarmState.Step = true, false, "Idle"
+    StopRequest      = true
+    FarmRunning      = false
+    FarmState.Status = "Stopped"
+    FarmState.Step   = "Idle"
     StopRGBName()
     if FarmThread then task.cancel(FarmThread); FarmThread = nil end
 end
 
+_G.StartFullyFarm = StartFullyFarm
+_G.StopFullyFarm  = StopFullyFarm
+
+print("📌 XPISS STORE READY - Use F3 to open UI")
+
 -- ============================================================
--- [8] ANTI AFK
+-- [27] ANTI AFK
 -- ============================================================
 task.spawn(function()
     while getgenv().FULLY_MS_V1 do
@@ -665,6 +1389,7 @@ task.spawn(function()
         task.wait(60)
     end
 end)
+
 Player.Idled:Connect(function()
     if FarmRunning then
         game:GetService("VirtualUser"):CaptureController()
@@ -673,7 +1398,7 @@ Player.Idled:Connect(function()
 end)
 
 -- ============================================================
--- [9] AETHER UI IMPLEMENTATION
+-- [28] AETHER UI IMPLEMENTATION
 -- ============================================================
 local okLoad, Lib = pcall(function()
     return loadstring(game:HttpGet("https://raw.githubusercontent.com/jaylensotufffff/aether-ui-release-v1.00/main/library.lua"))()
@@ -687,25 +1412,33 @@ if okLoad and Lib then
         Folder = "XPISS_STORE",
         ToggleKey = Enum.KeyCode.RightShift,
     })
+
     local Tab = Window:AddTab("Farm", "home")
     local BoxLeft = Tab:AddLeftGroupbox("Autofarming", { Icon = "sparkles" })
     local BoxRight = Tab:AddRightGroupbox("Status", { Icon = "activity" })
+
     BoxLeft:AddToggle("AutoFarm", {
         Text = "Autofarming",
         Default = false,
         Callback = function(value)
-            if value then task.spawn(StartFullyFarm) else StopFullyFarm() end
+            if value then task.spawn(StartFullyFarm)
+            else StopFullyFarm() end
         end
     })
+
     BoxLeft:AddSlider("BuyAmount", {
         Text = "Buy Amount",
         Min = 1, Max = 50, Default = 8,
         Rounding = 0,
         Suffix = " items",
-        Callback = function(value) FarmSettings.Amount = math.clamp(math.floor(value), 1, 50) end
+        Callback = function(value)
+            FarmSettings.Amount = math.clamp(math.floor(value), 1, 50)
+        end
     })
+
     local statusLabel = BoxRight:AddLabel("Status: Stopped")
-    local statsLabel = BoxRight:AddLabel("Made: 0 | Sold: 0")
+    local statsLabel  = BoxRight:AddLabel("Made: 0 | Sold: 0")
+
     task.spawn(function()
         while true do
             task.wait(0.5)
@@ -713,6 +1446,7 @@ if okLoad and Lib then
             statsLabel:SetText("Made: " .. (FarmState.MarshmallowsMade or 0) .. " | Sold: " .. (FarmState.Sold or 0))
         end
     end)
+
     Lib:Notify({ Title = "XPISS STORE", Text = "UI Loaded successfully!", Type = "success", Duration = 5 })
 else
     warn("[XPISS STORE] Gagal memuat Aether UI. Cek koneksi atau URL library.")
