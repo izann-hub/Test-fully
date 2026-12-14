@@ -1423,6 +1423,7 @@ end)
 -- through _G.StartFullyFarm, _G.StopFullyFarm, FarmSettings.Amount
 -- and FarmState, so it can be replaced by a library in one place.
 -- ============================================================
+local function BuildBuiltinUI()
 local ScreenGui = Instance.new("ScreenGui")
 ScreenGui.Name = "XPISS_STORE_UI"
 ScreenGui.ResetOnSpawn = false
@@ -1788,3 +1789,112 @@ print("📌 F3 = Toggle UI")
 print("🌈 RGB Border (Slow)")
 print("📝 Buy Amount: Slider + Type")
 print("========================================")
+end
+
+-- ============================================================
+-- UI LIBRARY (Uipiss) WITH AUTOMATIC FALLBACK
+-- UNKNOWN: the real method names of Uipiss.lua could not be read
+-- when this was written. The names below are probes, each call is
+-- wrapped in pcall, and the console prints the library's real keys.
+-- If the window or the Autofarming toggle cannot be created, the
+-- built-in UI above is used instead.
+-- ============================================================
+local UI_LIB_URL = "https://gist.githubusercontent.com/izann-hub/5c7f6abc23472af0a292ac81f71843a4/raw/a37f4e4a065a1c35040ea77d3c38308037b1ce1e/Uipiss.lua"
+
+local function tryCall(obj, names, argSets)
+    for _, name in ipairs(names) do
+        local okIndex, fn = pcall(function() return obj[name] end)
+        if okIndex and type(fn) == "function" then
+            for _, args in ipairs(argSets) do
+                local ok, res = pcall(fn, obj, table.unpack(args, 1, args.n))
+                if ok then return true, res, name end
+                ok, res = pcall(fn, table.unpack(args, 1, args.n))
+                if ok then return true, res, name end
+            end
+        end
+    end
+    return false
+end
+
+local function OnFarmToggle(value)
+    if value then
+        if _G.StartFullyFarm then task.spawn(_G.StartFullyFarm) end
+    else
+        if _G.StopFullyFarm then _G.StopFullyFarm() end
+    end
+end
+
+local function OnAmountChanged(value)
+    local num = tonumber(value)
+    if num then FarmSettings.Amount = math.clamp(math.floor(num), 1, 50) end
+end
+
+local function TryLibraryUI()
+    local okLoad, lib = pcall(function() return loadstring(game:HttpGet(UI_LIB_URL))() end)
+    if not okLoad or type(lib) ~= "table" then
+        warn("[XPISS STORE] Uipiss failed to load, using built-in UI")
+        return false
+    end
+
+    local keys = {}
+    for k, v in pairs(lib) do keys[#keys + 1] = tostring(k) .. ":" .. typeof(v) end
+    table.sort(keys)
+    print("[XPISS STORE] Uipiss keys: " .. table.concat(keys, ", "))
+
+    local title = "XPISS STORE"
+    local okWin, win = tryCall(lib,
+        {"CreateWindow", "MakeWindow", "NewWindow", "Window", "Create", "New"},
+        { table.pack({Title = title, Name = title}), table.pack(title) })
+    if not okWin or win == nil then
+        warn("[XPISS STORE] Uipiss window method not recognised, using built-in UI")
+        return false
+    end
+
+    local container = win
+    local okTab, tab = tryCall(win,
+        {"CreateTab", "AddTab", "MakeTab", "NewTab", "Tab"},
+        { table.pack({Name = "Farm", Title = "Farm"}), table.pack("Farm") })
+    if okTab and tab ~= nil then container = tab end
+
+    local okToggle = tryCall(container,
+        {"CreateToggle", "AddToggle", "NewToggle", "Toggle"},
+        { table.pack({Name = "Autofarming", Title = "Autofarming", Default = false, CurrentValue = false, Callback = OnFarmToggle}),
+          table.pack("Autofarming", false, OnFarmToggle) })
+    if not okToggle then
+        warn("[XPISS STORE] Uipiss toggle method not recognised, using built-in UI")
+        return false
+    end
+
+    local okSlider = tryCall(container,
+        {"CreateSlider", "AddSlider", "NewSlider", "Slider"},
+        { table.pack({Name = "Buy Amount", Title = "Buy Amount", Min = 1, Max = 50, Default = FarmSettings.Amount, CurrentValue = FarmSettings.Amount, Increment = 1, Callback = OnAmountChanged}),
+          table.pack("Buy Amount", 1, 50, FarmSettings.Amount, OnAmountChanged) })
+    if not okSlider then
+        warn("[XPISS STORE] Uipiss slider method not recognised, Buy Amount stays at " .. FarmSettings.Amount)
+    end
+
+    local okLabel, label = tryCall(container,
+        {"CreateLabel", "AddLabel", "NewLabel", "Label", "CreateParagraph", "AddParagraph"},
+        { table.pack({Name = "Status", Title = "Status", Text = "Status: Idle", Content = "Status: Idle"}),
+          table.pack("Status: Idle") })
+    if okLabel and label ~= nil then
+        task.spawn(function()
+            while true do
+                local text = "Made: " .. (FarmState.MarshmallowsMade or 0)
+                    .. " | Sold: " .. (FarmState.Sold or 0)
+                    .. " | " .. (FarmRunning and (FarmState.Step or "Running") or "Stopped")
+                local updated = tryCall(label, {"Set", "SetText", "SetValue", "Update"}, { table.pack(text) })
+                if not updated then pcall(function() label.Text = text end) end
+                task.wait(0.5)
+            end
+        end)
+    end
+
+    print("📌 XPISS STORE UI: Uipiss loaded")
+    return true
+end
+
+local okLib, usedLib = pcall(TryLibraryUI)
+if not (okLib and usedLib) then
+    BuildBuiltinUI()
+end
