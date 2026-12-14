@@ -1418,393 +1418,93 @@ Player.Idled:Connect(function()
 end)
 
 -- ============================================================
--- UI (built-in, XPISS STORE)
--- The whole UI lives in this section and only talks to the farm
--- through _G.StartFullyFarm, _G.StopFullyFarm, FarmSettings.Amount
--- and FarmState, so it can be replaced by a library in one place.
--- ============================================================
-local function BuildBuiltinUI()
-local ScreenGui = Instance.new("ScreenGui")
-ScreenGui.Name = "XPISS_STORE_UI"
-ScreenGui.ResetOnSpawn = false
-ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-ScreenGui.IgnoreGuiInset = true
-ScreenGui.Parent = CoreGui
-
-local MainFrame = Instance.new("Frame")
-MainFrame.Size = UDim2.new(0, 400, 0, 200)
-MainFrame.Position = UDim2.new(0.5, -200, 0.5, -130)
-MainFrame.BackgroundColor3 = Color3.fromRGB(12, 12, 18)
-MainFrame.BorderSizePixel = 0
-MainFrame.Active = true
-MainFrame.ClipsDescendants = true
-Instance.new("UICorner", MainFrame).CornerRadius = UDim.new(0, 10)
-
-local RGBStroke = Instance.new("UIStroke")
-RGBStroke.Name = "RGBStroke"
-RGBStroke.Thickness = 2
-RGBStroke.Transparency = 0
-RGBStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-RGBStroke.Parent = MainFrame
-
-local rgbHue = 0
-RunService.RenderStepped:Connect(function()
-    pcall(function()
-        rgbHue = (rgbHue + 0.002) % 1
-        RGBStroke.Color = Color3.fromHSV(rgbHue, 0.9, 1)
-    end)
-end)
-
-MainFrame.Parent = ScreenGui
-
--- TOP BAR (DRAG AREA)
-local TopBar = Instance.new("Frame")
-TopBar.Size = UDim2.new(1, 0, 0, 36)
-TopBar.BackgroundColor3 = Color3.fromRGB(18, 18, 26)
-TopBar.BorderSizePixel = 0
-TopBar.Parent = MainFrame
-Instance.new("UICorner", TopBar).CornerRadius = UDim.new(0, 10)
-
-local TopBarBottom = Instance.new("Frame")
-TopBarBottom.Size = UDim2.new(1, 0, 0, 6)
-TopBarBottom.Position = UDim2.new(0, 0, 1, -6)
-TopBarBottom.BackgroundColor3 = Color3.fromRGB(18, 18, 26)
-TopBarBottom.BorderSizePixel = 0
-TopBarBottom.Parent = TopBar
-
-local TitleLabel = Instance.new("TextLabel")
-TitleLabel.Size = UDim2.new(1, -60, 1, 0)
-TitleLabel.Position = UDim2.new(0, 14, 0, 0)
-TitleLabel.BackgroundTransparency = 1
-TitleLabel.Text = "XPISS STORE"
-TitleLabel.Font = Enum.Font.GothamBold
-TitleLabel.TextSize = 16
-TitleLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
-TitleLabel.TextXAlignment = Enum.TextXAlignment.Left
-TitleLabel.Parent = TopBar
-
-local CloseBtn = Instance.new("TextButton")
-CloseBtn.Size = UDim2.new(0, 22, 0, 22)
-CloseBtn.Position = UDim2.new(1, -28, 0, 7)
-CloseBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 55)
-CloseBtn.Text = "✕"
-CloseBtn.Font = Enum.Font.GothamBold
-CloseBtn.TextSize = 12
-CloseBtn.TextColor3 = Color3.fromRGB(255, 100, 100)
-CloseBtn.BorderSizePixel = 0
-CloseBtn.AutoButtonColor = false
-Instance.new("UICorner", CloseBtn).CornerRadius = UDim.new(0, 6)
-CloseBtn.Parent = TopBar
-
-CloseBtn.MouseButton1Click:Connect(function()
-    ScreenGui.Enabled = false
-end)
-
--- CONTENT AREA
-local Content = Instance.new("Frame")
-Content.Size = UDim2.new(1, 0, 1, -36)
-Content.Position = UDim2.new(0, 0, 0, 36)
-Content.BackgroundTransparency = 1
-Content.Parent = MainFrame
-
--- SECTION 1: FARM SETTINGS (LEFT)
-local FarmSection = Instance.new("Frame")
-FarmSection.Size = UDim2.new(0.5, -18, 1, -24)
-FarmSection.Position = UDim2.new(0, 12, 0, 12)
-FarmSection.BackgroundColor3 = Color3.fromRGB(20, 20, 30)
-FarmSection.BorderSizePixel = 0
-Instance.new("UICorner", FarmSection).CornerRadius = UDim.new(0, 8)
-FarmSection.Parent = Content
-
-local FarmTitle = Instance.new("TextLabel")
-FarmTitle.Size = UDim2.new(1, -16, 0, 22)
-FarmTitle.Position = UDim2.new(0, 8, 0, 8)
-FarmTitle.BackgroundTransparency = 1
-FarmTitle.Text = "⚡ FARM SETTINGS"
-FarmTitle.Font = Enum.Font.GothamBold
-FarmTitle.TextSize = 12
-FarmTitle.TextColor3 = Color3.fromRGB(160, 80, 220)
-FarmTitle.TextXAlignment = Enum.TextXAlignment.Left
-FarmTitle.Parent = FarmSection
-
-local ToggleFrame = Instance.new("Frame")
-ToggleFrame.Size = UDim2.new(1, -16, 0, 30)
-ToggleFrame.Position = UDim2.new(0, 8, 0, 38)
-ToggleFrame.BackgroundTransparency = 1
-ToggleFrame.Parent = FarmSection
-
-local ToggleLabel = Instance.new("TextLabel")
-ToggleLabel.Size = UDim2.new(0.55, 0, 1, 0)
-ToggleLabel.Position = UDim2.new(0, 0, 0, 0)
-ToggleLabel.BackgroundTransparency = 1
-ToggleLabel.Text = "Autofarming"
-ToggleLabel.Font = Enum.Font.Gotham
-ToggleLabel.TextSize = 12
-ToggleLabel.TextColor3 = Color3.fromRGB(220, 220, 235)
-ToggleLabel.TextXAlignment = Enum.TextXAlignment.Left
-ToggleLabel.Parent = ToggleFrame
-
-local ToggleBtn = Instance.new("TextButton")
-ToggleBtn.Size = UDim2.new(0, 50, 0, 24)
-ToggleBtn.Position = UDim2.new(1, -50, 0.5, -12)
-ToggleBtn.BackgroundColor3 = Color3.fromRGB(50, 50, 70)
-ToggleBtn.Text = "OFF"
-ToggleBtn.Font = Enum.Font.GothamBold
-ToggleBtn.TextSize = 11
-ToggleBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-ToggleBtn.BorderSizePixel = 0
-ToggleBtn.AutoButtonColor = false
-Instance.new("UICorner", ToggleBtn).CornerRadius = UDim.new(0, 5)
-ToggleBtn.Parent = ToggleFrame
-
-local toggleState = false
-ToggleBtn.MouseButton1Click:Connect(function()
-    toggleState = not toggleState
-    ToggleBtn.Text = toggleState and "ON" or "OFF"
-    ToggleBtn.BackgroundColor3 = toggleState and Color3.fromRGB(0, 180, 80) or Color3.fromRGB(50, 50, 70)
-
-    if toggleState then
-        if _G.StartFullyFarm then task.spawn(_G.StartFullyFarm) end
-    else
-        if _G.StopFullyFarm then _G.StopFullyFarm() end
-    end
-end)
-
--- SLIDER BUY AMOUNT
-local SliderFrame = Instance.new("Frame")
-SliderFrame.Size = UDim2.new(1, -16, 0, 55)
-SliderFrame.Position = UDim2.new(0, 8, 0, 76)
-SliderFrame.BackgroundTransparency = 1
-SliderFrame.Parent = FarmSection
-
-local SliderLabel = Instance.new("TextLabel")
-SliderLabel.Size = UDim2.new(1, 0, 0, 16)
-SliderLabel.Position = UDim2.new(0, 0, 0, 0)
-SliderLabel.BackgroundTransparency = 1
-SliderLabel.Text = "Buy Amount: " .. FarmSettings.Amount
-SliderLabel.Font = Enum.Font.Gotham
-SliderLabel.TextSize = 11
-SliderLabel.TextColor3 = Color3.fromRGB(200, 200, 210)
-SliderLabel.TextXAlignment = Enum.TextXAlignment.Left
-SliderLabel.Parent = SliderFrame
-
-local SliderTrack = Instance.new("Frame")
-SliderTrack.Size = UDim2.new(1, 0, 0, 6)
-SliderTrack.Position = UDim2.new(0, 0, 0, 22)
-SliderTrack.BackgroundColor3 = Color3.fromRGB(50, 50, 70)
-SliderTrack.BorderSizePixel = 0
-Instance.new("UICorner", SliderTrack).CornerRadius = UDim.new(1, 0)
-SliderTrack.Parent = SliderFrame
-
-local SliderFill = Instance.new("Frame")
-SliderFill.Size = UDim2.new((FarmSettings.Amount - 1) / 49, 0, 1, 0)
-SliderFill.BackgroundColor3 = Color3.fromRGB(160, 80, 220)
-SliderFill.BorderSizePixel = 0
-Instance.new("UICorner", SliderFill).CornerRadius = UDim.new(1, 0)
-SliderFill.Parent = SliderTrack
-
-local SliderKnob = Instance.new("Frame")
-SliderKnob.Size = UDim2.new(0, 14, 0, 14)
-SliderKnob.Position = UDim2.new((FarmSettings.Amount - 1) / 49, -7, 0.5, -7)
-SliderKnob.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-SliderKnob.BorderSizePixel = 0
-Instance.new("UICorner", SliderKnob).CornerRadius = UDim.new(1, 0)
-SliderKnob.Parent = SliderTrack
-
--- TEXTBOX
-local TextboxFrame = Instance.new("Frame")
-TextboxFrame.Size = UDim2.new(1, 0, 0, 24)
-TextboxFrame.Position = UDim2.new(0, 0, 0, 36)
-TextboxFrame.BackgroundColor3 = Color3.fromRGB(30, 30, 42)
-TextboxFrame.BorderSizePixel = 0
-Instance.new("UICorner", TextboxFrame).CornerRadius = UDim.new(0, 5)
-TextboxFrame.Parent = SliderFrame
-
-local Textbox = Instance.new("TextBox")
-Textbox.Size = UDim2.new(1, -16, 1, 0)
-Textbox.Position = UDim2.new(0, 8, 0, 0)
-Textbox.BackgroundTransparency = 1
-Textbox.Text = tostring(FarmSettings.Amount)
-Textbox.PlaceholderText = "Type amount (1-50)..."
-Textbox.Font = Enum.Font.Gotham
-Textbox.TextSize = 11
-Textbox.TextColor3 = Color3.fromRGB(255, 255, 255)
-Textbox.PlaceholderColor3 = Color3.fromRGB(120, 120, 140)
-Textbox.TextXAlignment = Enum.TextXAlignment.Left
-Textbox.ClearTextOnFocus = false
-Textbox.Parent = TextboxFrame
-
--- SLIDER DRAG LOGIC
-local sliderDragging = false
-
-local function updateSlider(val)
-    val = math.clamp(math.floor(val), 1, 50)
-    FarmSettings.Amount = val
-    local pct = (val - 1) / 49
-    SliderFill.Size = UDim2.new(pct, 0, 1, 0)
-    SliderKnob.Position = UDim2.new(pct, -7, 0.5, -7)
-    SliderLabel.Text = "Buy Amount: " .. val
-    Textbox.Text = tostring(val)
-end
-
-SliderTrack.InputBegan:Connect(function(input)
-    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-        sliderDragging = true
-        local relX = math.clamp((input.Position.X - SliderTrack.AbsolutePosition.X) / SliderTrack.AbsoluteSize.X, 0, 1)
-        updateSlider(1 + relX * 49)
-    end
-end)
-
-UserInputService.InputEnded:Connect(function(input)
-    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-        sliderDragging = false
-    end
-end)
-
-UserInputService.InputChanged:Connect(function(input)
-    if sliderDragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
-        local relX = math.clamp((input.Position.X - SliderTrack.AbsolutePosition.X) / SliderTrack.AbsoluteSize.X, 0, 1)
-        updateSlider(1 + relX * 49)
-    end
-end)
-
-Textbox.FocusLost:Connect(function()
-    local num = tonumber(Textbox.Text)
-    if num and num >= 1 and num <= 50 then
-        updateSlider(num)
-    else
-        Textbox.Text = tostring(FarmSettings.Amount)
-    end
-end)
-
--- SECTION 2: STATISTICS (RIGHT)
-local StatsSection = Instance.new("Frame")
-StatsSection.Size = UDim2.new(0.5, -18, 1, -24)
-StatsSection.Position = UDim2.new(0.5, 6, 0, 12)
-StatsSection.BackgroundColor3 = Color3.fromRGB(20, 20, 30)
-StatsSection.BorderSizePixel = 0
-Instance.new("UICorner", StatsSection).CornerRadius = UDim.new(0, 8)
-StatsSection.Parent = Content
-
-local StatsTitle = Instance.new("TextLabel")
-StatsTitle.Size = UDim2.new(1, -16, 0, 22)
-StatsTitle.Position = UDim2.new(0, 8, 0, 8)
-StatsTitle.BackgroundTransparency = 1
-StatsTitle.Text = "📊 STATISTICS"
-StatsTitle.Font = Enum.Font.GothamBold
-StatsTitle.TextSize = 12
-StatsTitle.TextColor3 = Color3.fromRGB(160, 80, 220)
-StatsTitle.TextXAlignment = Enum.TextXAlignment.Left
-StatsTitle.Parent = StatsSection
-
-local MarshLabel = Instance.new("TextLabel")
-MarshLabel.Size = UDim2.new(1, -16, 0, 20)
-MarshLabel.Position = UDim2.new(0, 8, 0, 40)
-MarshLabel.BackgroundTransparency = 1
-MarshLabel.Text = "🍬 Marshmallow Made: 0"
-MarshLabel.Font = Enum.Font.Gotham
-MarshLabel.TextSize = 12
-MarshLabel.TextColor3 = Color3.fromRGB(220, 220, 235)
-MarshLabel.TextXAlignment = Enum.TextXAlignment.Left
-MarshLabel.Parent = StatsSection
-
-local SoldLabel = Instance.new("TextLabel")
-SoldLabel.Size = UDim2.new(1, -16, 0, 20)
-SoldLabel.Position = UDim2.new(0, 8, 0, 62)
-SoldLabel.BackgroundTransparency = 1
-SoldLabel.Text = "💀 Sold: 0"
-SoldLabel.Font = Enum.Font.Gotham
-SoldLabel.TextSize = 12
-SoldLabel.TextColor3 = Color3.fromRGB(220, 220, 235)
-SoldLabel.TextXAlignment = Enum.TextXAlignment.Left
-SoldLabel.Parent = StatsSection
-
-local StatusLabel = Instance.new("TextLabel")
-StatusLabel.Size = UDim2.new(1, -16, 0, 20)
-StatusLabel.Position = UDim2.new(0, 8, 0, 84)
-StatusLabel.BackgroundTransparency = 1
-StatusLabel.Text = "⚪ Status: Idle"
-StatusLabel.Font = Enum.Font.Gotham
-StatusLabel.TextSize = 11
-StatusLabel.TextColor3 = Color3.fromRGB(160, 160, 180)
-StatusLabel.TextXAlignment = Enum.TextXAlignment.Left
-StatusLabel.TextWrapped = true
-StatusLabel.Parent = StatsSection
-
--- UPDATE STATS LOOP
-task.spawn(function()
-    while ScreenGui.Parent do
-        pcall(function()
-            MarshLabel.Text = "🍬 Marshmallow Made: " .. (FarmState.MarshmallowsMade or 0)
-            SoldLabel.Text = "💀 Sold: " .. (FarmState.Sold or 0)
-            if FarmRunning then
-                StatusLabel.Text = "🟢 Status: " .. (FarmState.Step or "Running")
-            else
-                StatusLabel.Text = "🔴 Status: Stopped"
-            end
-        end)
-        task.wait(0.5)
-    end
-end)
-
--- DRAG (MOBILE + PC)
-local dragData = {active = false, startMouse = Vector2.new(), startPos = UDim2.new()}
-
-TopBar.InputBegan:Connect(function(input)
-    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-        dragData.active = true
-        dragData.startMouse = input.Position
-        dragData.startPos = MainFrame.Position
-        input.Changed:Connect(function()
-            if input.UserInputState == Enum.UserInputState.End then
-                dragData.active = false
-            end
-        end)
-    end
-end)
-
-UserInputService.InputChanged:Connect(function(input)
-    if dragData.active and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
-        local delta = input.Position - dragData.startMouse
-        MainFrame.Position = UDim2.new(
-            dragData.startPos.X.Scale,
-            dragData.startPos.X.Offset + delta.X,
-            dragData.startPos.Y.Scale,
-            dragData.startPos.Y.Offset + delta.Y
-        )
-    end
-end)
-
--- KEYBIND F3
-UserInputService.InputBegan:Connect(function(input)
-    if input.KeyCode == Enum.KeyCode.F3 then
-        ScreenGui.Enabled = not ScreenGui.Enabled
-    end
-end)
-
-print("========================================")
-print("👻 XPISS STORE UI LOADED")
-print("========================================")
-print("📌 F3 = Toggle UI")
-print("🌈 RGB Border (Slow)")
-print("📝 Buy Amount: Slider + Type")
-print("========================================")
-end
-
--- ============================================================
--- UI LIBRARY (Uipiss) WITH AUTOMATIC FALLBACK
--- UNKNOWN: the real method names of Uipiss.lua could not be read
--- when this was written. The names below are probes, each call is
--- wrapped in pcall, and the console prints the library's real keys.
--- If the window or the Autofarming toggle cannot be created, the
--- built-in UI above is used instead.
+-- UI: Uipiss library (no built-in UI)
+-- UNKNOWN: the exact method names of Uipiss.lua. Methods are found at
+-- runtime by keyword (window, tab, toggle, slider, label), each call is
+-- pcall-wrapped, and the full method list is printed to the console and
+-- copied to the clipboard so the names can be confirmed.
 -- ============================================================
 local UI_LIB_URL = "https://gist.githubusercontent.com/izann-hub/5c7f6abc23472af0a292ac81f71843a4/raw/a37f4e4a065a1c35040ea77d3c38308037b1ce1e/Uipiss.lua"
+local UI_TITLE = "XPISS STORE"
+
+local pack = table.pack
+local UiLog = {}
+
+local function uiLog(msg)
+    UiLog[#UiLog + 1] = msg
+    print("[XPISS STORE] " .. msg)
+end
+
+local function listMethods(obj)
+    local names, seen = {}, {}
+    local function addFrom(t)
+        if type(t) ~= "table" then return end
+        for k, v in pairs(t) do
+            if type(k) == "string" and type(v) == "function" and not seen[k] then
+                seen[k] = true
+                names[#names + 1] = k
+            end
+        end
+    end
+    pcall(function()
+        addFrom(obj)
+        local mt = getmetatable(obj)
+        if type(mt) == "table" then
+            addFrom(mt)
+            local idx = mt.__index
+            addFrom(idx)
+            if type(idx) == "table" then
+                local mt2 = getmetatable(idx)
+                if type(mt2) == "table" then addFrom(mt2.__index) end
+            end
+        end
+    end)
+    table.sort(names)
+    return names
+end
+
+-- names that must never be used to create a widget (visibility toggles, setters, getters)
+local EXCLUDE = {"^set", "^get", "^is", "^on", "^update", "^remove", "^destroy", "^refresh",
+                 "^delete", "^clear", "ui$", "gui", "visib", "menu", "key", "notif", "theme", "config"}
+
+local function rank(name, keywords)
+    local lower = name:lower()
+    for _, bad in ipairs(EXCLUDE) do
+        if lower:find(bad) then return nil end
+    end
+    for _, kw in ipairs(keywords) do
+        if lower:find(kw, 1, true) then
+            local score = 2
+            if lower:find("^create") or lower:find("^add") or lower:find("^new") or lower:find("^make") then score = 1 end
+            if lower == kw then score = 0 end
+            return score * 100 + #lower
+        end
+    end
+    return nil
+end
+
+local function candidates(obj, keywords, fixed)
+    local scored = {}
+    for _, name in ipairs(listMethods(obj)) do
+        local r = rank(name, keywords)
+        if r then scored[#scored + 1] = {name = name, r = r} end
+    end
+    table.sort(scored, function(x, y) return x.r < y.r end)
+    local out, seen = {}, {}
+    for _, e in ipairs(scored) do out[#out + 1] = e.name; seen[e.name] = true end
+    for _, n in ipairs(fixed or {}) do
+        if not seen[n] then out[#out + 1] = n end
+    end
+    return out
+end
 
 local function tryCall(obj, names, argSets)
+    local tried = 0
     for _, name in ipairs(names) do
         local okIndex, fn = pcall(function() return obj[name] end)
         if okIndex and type(fn) == "function" then
+            tried = tried + 1
+            if tried > 8 then break end
             for _, args in ipairs(argSets) do
                 local ok, res = pcall(fn, obj, table.unpack(args, 1, args.n))
                 if ok then return true, res, name end
@@ -1817,6 +1517,7 @@ local function tryCall(obj, names, argSets)
 end
 
 local function OnFarmToggle(value)
+    if type(value) == "table" then value = value.Value or value.State or value[1] end
     if value then
         if _G.StartFullyFarm then task.spawn(_G.StartFullyFarm) end
     else
@@ -1825,76 +1526,146 @@ local function OnFarmToggle(value)
 end
 
 local function OnAmountChanged(value)
+    if type(value) == "table" then value = value.Value or value[1] end
     local num = tonumber(value)
     if num then FarmSettings.Amount = math.clamp(math.floor(num), 1, 50) end
 end
 
-local function TryLibraryUI()
+local function BindFallbackKey()
+    UserInputService.InputBegan:Connect(function(input, processed)
+        if processed then return end
+        if input.KeyCode == Enum.KeyCode.F4 then
+            if FarmRunning then
+                _G.StopFullyFarm()
+                print("[XPISS STORE] Farm stopped (F4)")
+            else
+                task.spawn(_G.StartFullyFarm)
+                print("[XPISS STORE] Farm started (F4)")
+            end
+        end
+    end)
+    print("[XPISS STORE] Uipiss toggle not available - press F4 to start or stop the farm")
+end
+
+local function SetupFarmUi()
     local okLoad, lib = pcall(function() return loadstring(game:HttpGet(UI_LIB_URL))() end)
-    if not okLoad or type(lib) ~= "table" then
-        warn("[XPISS STORE] Uipiss failed to load, using built-in UI")
-        return false
+    if not okLoad then
+        uiLog("Uipiss failed to load: " .. tostring(lib))
+        return false, false
     end
+    if type(lib) ~= "table" then
+        uiLog("Uipiss returned " .. typeof(lib) .. " instead of a table")
+        return false, false
+    end
+    uiLog("lib methods: " .. table.concat(listMethods(lib), ", "))
 
-    local keys = {}
-    for k, v in pairs(lib) do keys[#keys + 1] = tostring(k) .. ":" .. typeof(v) end
-    table.sort(keys)
-    print("[XPISS STORE] Uipiss keys: " .. table.concat(keys, ", "))
-
-    local title = "XPISS STORE"
-    local okWin, win = tryCall(lib,
-        {"CreateWindow", "MakeWindow", "NewWindow", "Window", "Create", "New"},
-        { table.pack({Title = title, Name = title}), table.pack(title) })
+    local okWin, win, winName = tryCall(lib,
+        candidates(lib, {"window"}, {"CreateWindow", "MakeWindow", "NewWindow", "Window", "Create", "New"}),
+        { pack({Title = UI_TITLE, Name = UI_TITLE}), pack(UI_TITLE), pack(UI_TITLE, UI_TITLE) })
     if not okWin or win == nil then
-        warn("[XPISS STORE] Uipiss window method not recognised, using built-in UI")
+        uiLog("window method not recognised")
+        return false, false
+    end
+    uiLog("window created with: " .. tostring(winName))
+    uiLog("window methods: " .. table.concat(listMethods(win), ", "))
+
+    local containers = {}
+    local okTab, tab, tabName = tryCall(win,
+        candidates(win, {"tab", "page"}, {"CreateTab", "AddTab", "MakeTab", "NewTab", "Tab"}),
+        { pack({Name = "Farm", Title = "Farm"}), pack("Farm"), pack("Farm", "home") })
+    if okTab and tab ~= nil then
+        uiLog("tab created with: " .. tostring(tabName))
+        uiLog("tab methods: " .. table.concat(listMethods(tab), ", "))
+        containers[#containers + 1] = tab
+    else
+        uiLog("tab method not recognised, adding widgets to the window")
+    end
+    containers[#containers + 1] = win
+    containers[#containers + 1] = lib
+
+    local sections = {}
+    local function getSection(container)
+        if sections[container] == nil then
+            local ok, section = tryCall(container,
+                candidates(container, {"section"}, {"CreateSection", "AddSection", "NewSection", "Section"}),
+                { pack({Name = "Farm", Title = "Farm"}), pack("Farm") })
+            sections[container] = (ok and section ~= nil) and section or false
+        end
+        return sections[container]
+    end
+
+    local function placeWidget(label, keywords, fixed, argSets)
+        for _, container in ipairs(containers) do
+            local ok, res, name = tryCall(container, candidates(container, keywords, fixed), argSets)
+            if ok then
+                uiLog(label .. " created with: " .. tostring(name))
+                return true, res
+            end
+        end
+        for _, container in ipairs(containers) do
+            local section = getSection(container)
+            if section then
+                local ok, res, name = tryCall(section, candidates(section, keywords, fixed), argSets)
+                if ok then
+                    uiLog(label .. " created in a section with: " .. tostring(name))
+                    return true, res
+                end
+            end
+        end
+        uiLog(label .. " method not recognised")
         return false
     end
 
-    local container = win
-    local okTab, tab = tryCall(win,
-        {"CreateTab", "AddTab", "MakeTab", "NewTab", "Tab"},
-        { table.pack({Name = "Farm", Title = "Farm"}), table.pack("Farm") })
-    if okTab and tab ~= nil then container = tab end
+    local okToggle = placeWidget("toggle", {"toggle", "switch"},
+        {"CreateToggle", "AddToggle", "NewToggle", "Toggle"}, {
+            pack({Name = "Autofarming", Title = "Autofarming", Text = "Autofarming", Default = false,
+                  Value = false, CurrentValue = false, Callback = OnFarmToggle}),
+            pack("Autofarming", false, OnFarmToggle),
+            pack("Autofarming", OnFarmToggle),
+        })
 
-    local okToggle = tryCall(container,
-        {"CreateToggle", "AddToggle", "NewToggle", "Toggle"},
-        { table.pack({Name = "Autofarming", Title = "Autofarming", Default = false, CurrentValue = false, Callback = OnFarmToggle}),
-          table.pack("Autofarming", false, OnFarmToggle) })
-    if not okToggle then
-        warn("[XPISS STORE] Uipiss toggle method not recognised, using built-in UI")
-        return false
-    end
+    placeWidget("slider", {"slider"},
+        {"CreateSlider", "AddSlider", "NewSlider", "Slider"}, {
+            pack({Name = "Buy Amount", Title = "Buy Amount", Text = "Buy Amount", Min = 1, Max = 50,
+                  Range = {1, 50}, Default = FarmSettings.Amount, Value = FarmSettings.Amount,
+                  CurrentValue = FarmSettings.Amount, Increment = 1, Callback = OnAmountChanged}),
+            pack("Buy Amount", 1, 50, FarmSettings.Amount, OnAmountChanged),
+            pack("Buy Amount", {Min = 1, Max = 50, Default = FarmSettings.Amount}, OnAmountChanged),
+        })
 
-    local okSlider = tryCall(container,
-        {"CreateSlider", "AddSlider", "NewSlider", "Slider"},
-        { table.pack({Name = "Buy Amount", Title = "Buy Amount", Min = 1, Max = 50, Default = FarmSettings.Amount, CurrentValue = FarmSettings.Amount, Increment = 1, Callback = OnAmountChanged}),
-          table.pack("Buy Amount", 1, 50, FarmSettings.Amount, OnAmountChanged) })
-    if not okSlider then
-        warn("[XPISS STORE] Uipiss slider method not recognised, Buy Amount stays at " .. FarmSettings.Amount)
-    end
-
-    local okLabel, label = tryCall(container,
-        {"CreateLabel", "AddLabel", "NewLabel", "Label", "CreateParagraph", "AddParagraph"},
-        { table.pack({Name = "Status", Title = "Status", Text = "Status: Idle", Content = "Status: Idle"}),
-          table.pack("Status: Idle") })
+    local okLabel, label = placeWidget("status label", {"label", "paragraph", "status", "info", "text"},
+        {"CreateLabel", "AddLabel", "NewLabel", "Label", "CreateParagraph", "AddParagraph"}, {
+            pack({Name = "Status", Title = "Status", Text = "Status: Idle", Content = "Status: Idle"}),
+            pack("Status: Idle"),
+        })
     if okLabel and label ~= nil then
         task.spawn(function()
             while true do
                 local text = "Made: " .. (FarmState.MarshmallowsMade or 0)
                     .. " | Sold: " .. (FarmState.Sold or 0)
                     .. " | " .. (FarmRunning and (FarmState.Step or "Running") or "Stopped")
-                local updated = tryCall(label, {"Set", "SetText", "SetValue", "Update"}, { table.pack(text) })
+                local updated = tryCall(label, {"Set", "SetText", "SetValue", "SetContent", "Update"}, { pack(text) })
                 if not updated then pcall(function() label.Text = text end) end
                 task.wait(0.5)
             end
         end)
     end
 
-    print("📌 XPISS STORE UI: Uipiss loaded")
-    return true
+    return true, okToggle
 end
 
-local okLib, usedLib = pcall(TryLibraryUI)
-if not (okLib and usedLib) then
-    BuildBuiltinUI()
+local okSetup, windowOk, toggleOk = pcall(SetupFarmUi)
+if not okSetup then
+    uiLog("UI setup error: " .. tostring(windowOk))
 end
+if not (okSetup and toggleOk) then
+    BindFallbackKey()
+end
+
+pcall(function()
+    local dump = table.concat(UiLog, "\n")
+    if setclipboard then
+        setclipboard(dump)
+        print("[XPISS STORE] UI method list copied to clipboard")
+    end
+end)
