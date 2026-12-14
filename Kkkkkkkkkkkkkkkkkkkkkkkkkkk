@@ -1675,7 +1675,104 @@ local function SetupFarmUi()
     return true, okToggle
 end
 
+-- ============================================================
+-- UI POLISH (independent of the Uipiss API)
+-- Hides the default "Label" captions, renames the two default "Section"
+-- titles, and puts the two sections side by side by switching their shared
+-- UIListLayout to horizontal. UNKNOWN: how Uipiss sizes its sections; every
+-- step is pcall-wrapped and skipped if the expected structure is not found.
+-- ============================================================
+local function ApplyUiPolish(gui, labels)
+    local sections = {}
+    for _, label in ipairs(labels) do
+        if label.Text == "Label" then
+            label.Text = ""
+            label.Visible = false
+        elseif label.Text == "Section" then
+            sections[#sections + 1] = label
+        end
+    end
+
+    table.sort(sections, function(a, b)
+        local ay, by = a.AbsolutePosition.Y, b.AbsolutePosition.Y
+        if math.abs(ay - by) > 4 then return ay < by end
+        return a.AbsolutePosition.X < b.AbsolutePosition.X
+    end)
+
+    local first, second = sections[1], sections[2]
+    if first then first.Text = "Farm" end
+    if second then second.Text = "Status" end
+    if not (first and second) then return end
+
+    local function commonAncestor(a, b)
+        local cur = a.Parent
+        while cur do
+            if b:IsDescendantOf(cur) then return cur end
+            cur = cur.Parent
+        end
+        return nil
+    end
+    local function childContaining(container, node)
+        local cur = node
+        while cur and cur.Parent ~= container do cur = cur.Parent end
+        return cur
+    end
+
+    local container = commonAncestor(first, second)
+    if not container then return end
+    local layout = container:FindFirstChildOfClass("UIListLayout")
+    if not layout or layout.FillDirection ~= Enum.FillDirection.Vertical then return end
+
+    local leftFrame = childContaining(container, first)
+    local rightFrame = childContaining(container, second)
+    if not (leftFrame and rightFrame) or leftFrame == rightFrame then return end
+
+    layout.FillDirection = Enum.FillDirection.Horizontal
+    layout.VerticalAlignment = Enum.VerticalAlignment.Top
+    layout.Padding = UDim.new(0, 8)
+    for _, frame in ipairs({leftFrame, rightFrame}) do
+        local y = frame.Size.Y
+        frame.Size = UDim2.new(0.5, -8, y.Scale, y.Offset)
+    end
+end
+
+local function PolishUiOnce()
+    local roots = {}
+    pcall(function() if gethui then roots[#roots + 1] = gethui() end end)
+    roots[#roots + 1] = CoreGui
+    roots[#roots + 1] = PlayerGui
+    for _, root in ipairs(roots) do
+        local okKids, kids = pcall(function() return root:GetChildren() end)
+        if okKids then
+            for _, gui in ipairs(kids) do
+                if gui:IsA("ScreenGui") then
+                    local ours, labels = false, {}
+                    for _, d in ipairs(gui:GetDescendants()) do
+                        if d:IsA("TextLabel") then
+                            if d.Text == UI_TITLE then ours = true end
+                            labels[#labels + 1] = d
+                        end
+                    end
+                    if ours then
+                        ApplyUiPolish(gui, labels)
+                        return
+                    end
+                end
+            end
+        end
+    end
+end
+
+local function PolishUiLoop()
+    for _, delay in ipairs({1.5, 3, 6}) do
+        task.wait(delay)
+        local ok, err = pcall(PolishUiOnce)
+        if not ok then uiLog("UI polish error: " .. tostring(err)) end
+    end
+end
+
 local okSetup, windowOk, toggleOk = pcall(SetupFarmUi)
+if okSetup and windowOk then task.spawn(PolishUiLoop) end
 if not okSetup then
     uiLog("UI setup error: " .. tostring(windowOk))
 end
